@@ -1,9 +1,10 @@
 <!doctype html>
 <html lang="ru"><head>
-<meta charset="utf-8"> <link rel="apple-touch-icon" sizes="180x180" href="./6b231bbe49ace_download.jpg">
-<link rel="icon" type="image/jpeg" href="./6b231bbe49ace_download.jpg">
+<meta charset="utf-8">
 <title>Радио 90</title>
-<meta name="claude:search" content="Ретро-радио в стиле 90-х с переключателем FM/AM, шкалой настройки и кассетными кнопками. Можно записывать, перематывать и слушать запись. Станции синтезированы в браузере, скевоморфный дизайн со стеклом и металлом.">
+<link rel="apple-touch-icon" sizes="180x180" href="./6b231bbe49ace_download.jpg">
+<link rel="icon" type="image/jpeg" href="./6b231bbe49ace_download.jpg">
+<meta name="claude:search" content="Ретро-радио в стиле 90-х с переключателем FM/AM, шкалой настройки и кассетными кнопками. Можно записывать, перематывать и слушать запись. Станции играют из интернета, скевоморфный дизайн со стеклом и металлом.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <style>
@@ -55,8 +56,33 @@ button.on::after{content:"";display:block;width:8px;height:8px;margin:2px auto 0
 </div>
 <script>
 const $=id=>document.getElementById(id);
-const bands={FM:{min:88,max:108,f:91,st:[[91,'Ночной эфир',110,.5,'triangle'],[96.5,'Дискотека',130,.22,'square'],[101,'Маяк-волна',98,.34,'sine'],[105.5,'Синтез FM',146,.28,'sawtooth']]},
-AM:{min:530,max:1600,f:700,st:[[700,'Длинный вечер',87,.55,'sine'],[1050,'Старый приёмник',123,.4,'triangle'],[1400,'Морзе-бит',220,.18,'square']]}};
+// [частота (условная), название, адрес потока] — меняйте на свои станции
+const bands={FM:{min:88,max:108,f:91,st:[[91,'Groove Salad','https://ice1.somafm.com/groovesalad-128-mp3'],[96.5,'Drone Zone','https://ice1.somafm.com/dronezone-128-mp3'],[101,'Indie Pop','https://ice1.somafm.com/indiepop-128-mp3'],[105.5,'Radio Paradise','https://stream.radioparadise.com/mp3-128']]},
+AM:{min:530,max:1600,f:700,st:[[700,'Secret Agent','https://ice1.somafm.com/secretagent-128-mp3'],[1050,'Lush','https://ice1.somafm.com/lush-128-mp3'],[1400,'DEF CON Radio','https://ice1.somafm.com/defcon-128-mp3']]}};
+const player=new Audio();let url='',abort=null,recStart=0;
+const tuned=()=>Math.abs(near()[0]-B().f)<(band=='FM'?.6:30);
+function sync(){
+ const u=power&&source=='radio'&&tuned()?near()[2]:'';
+ if(live)live.gain.value=power&&source=='radio'&&!u?1:0;
+ if(u==url)return;url=u;
+ if(!u){player.pause();player.removeAttribute('src');player.load();return}
+ player.src=u;player.play().catch(e=>{if(e.name!='AbortError'){url='';note_('Нажмите «Плей» ещё раз')}});
+}
+function note_(t){saved=t;show();setTimeout(()=>{saved='';show()},4000)}
+player.onerror=()=>{if(url){url='';note_('Станция недоступна')}};
+async function record(){
+ if(!tuned())return note_('Настройтесь на станцию');
+ const u=near()[2],parts=[];abort=new AbortController();rec=true;recStart=Date.now();
+ const timer=setTimeout(()=>abort.abort(),60000);
+ try{const r=await fetch(u,{signal:abort.signal,cache:'no-store'}),rd=r.body.getReader();
+  for(;;){const{done,value}=await rd.read();if(done)break;parts.push(value)}
+ }catch(e){if(e.name!='AbortError')parts.length=0}
+ clearTimeout(timer);rec=false;
+ try{const buf=await ctx.decodeAudioData(await new Blob(parts).arrayBuffer());
+  const data=buf.getChannelData(0).slice();halt();pos=0;make(data,buf.sampleRate);
+  store('readwrite',s=>s.put({data,rate:buf.sampleRate},'tape'));note_('Записано. Жмите «Моя запись»');
+ }catch{note_('Записать эту станцию не удалось')}
+}
 let band='FM',source='radio',ctx,vol,live,tuner,music,hiss,filter,power=false,volume=.7;
 let saved='',rec=false,chunks=[],tape=null,node=null,pos=0,t0=0,next=0,step=0;
 const B=()=>bands[band];
@@ -67,38 +93,21 @@ function init(){
  if(navigator.audioSession)navigator.audioSession.type='playback';
  ctx=new(window.AudioContext||window.webkitAudioContext)();
  const gain=(to,v=1)=>{const g=ctx.createGain();g.gain.value=v;g.connect(to);return g};
- vol=gain(ctx.destination,volume);live=gain(vol,0);
+ vol=gain(ctx.destination,volume*2.5);
+ ctx.resume();const q=ctx.createBufferSource();q.buffer=ctx.createBuffer(1,1,ctx.sampleRate);q.connect(ctx.destination);q.start();live=gain(vol,0);
  filter=ctx.createBiquadFilter();filter.connect(live);
  tuner=gain(filter);music=gain(tuner);hiss=gain(tuner,0);
  const b=ctx.createBuffer(1,ctx.sampleRate*2,ctx.sampleRate),d=b.getChannelData(0);
  for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
  const n=ctx.createBufferSource();n.buffer=b;n.loop=true;n.connect(hiss);n.start();
- const p=ctx.createScriptProcessor(4096,1,1);
- p.onaudioprocess=e=>{if(!rec)return;chunks.push(e.inputBuffer.getChannelData(0).slice());
-  if(chunks.length*4096/ctx.sampleRate>=180)finish()};
- filter.connect(p);p.connect(ctx.destination);
- tune();setInterval(sequence,50);load();
-}
-// Простой генератор «станций»
-function sequence(){
- if(!power&&!rec)return;
- const [,,root,len,type]=near(),scale=[0,3,5,7,10,12,15,10];
- if(next<ctx.currentTime)next=ctx.currentTime+.05;
- while(next<ctx.currentTime+.2){
-  note(root*2*2**(scale[(step*3+(step>>3))%8]/12),len*.9,type,.12);
-  if(step%4==0)note(root/(step%8?1.5:1),len*3,'sine',.25);
-  next+=len;step++;
- }
-}
-function note(f,d,type,v){
- const o=ctx.createOscillator(),g=ctx.createGain();o.type=type;o.frequency.value=f;
- g.gain.setValueAtTime(v,next);g.gain.exponentialRampToValueAtTime(.001,next+d);
- o.connect(g);g.connect(music);o.start(next);o.stop(next+d);
+ filter.connect(ctx.createGain());
+ tune();load();
 }
 function tune(){
  const s=near(),off=Math.min(1,Math.abs(s[0]-B().f)/(band=='FM'?1.2:70));
- if(ctx){music.gain.value=1-off;hiss.gain.value=.01+off*.2;
-  filter.type=band=='AM'?'bandpass':'allpass';filter.frequency.value=900;filter.Q.value=.6}
+ if(ctx){hiss.gain.value=.05;
+  }
+ sync();
  draw();show();
 }
 function draw(){
@@ -119,7 +128,7 @@ function show(){
  const len=tape?tape.duration:0;
  $('mytape').classList.toggle('on',source=='tape');
  $('name').textContent=saved&&!rec&&source=='radio'?saved:source=='tape'?(tape?'Моя запись':'Записи пока нет'):(Math.abs(near()[0]-B().f)<(band=='FM'?.6:30)?near()[1]:'Помехи');
- $('time').textContent=rec?'● '+fmt(chunks.length*4096/ctx.sampleRate):source=='tape'?fmt(current())+' / '+fmt(len):band+(power?'':' · выкл');
+ $('time').textContent=rec?'● '+fmt((Date.now()-recStart)/1000):source=='tape'?fmt(current())+' / '+fmt(len):band+(power?'':' · выкл');
  $('play').classList.toggle('on',power||!!node);$('rec').classList.toggle('on',rec);
 }
 const current=()=>node?Math.min(tape.duration,pos+ctx.currentTime-t0):pos;
@@ -129,13 +138,8 @@ function playTape(){
  node=ctx.createBufferSource();node.buffer=tape;node.connect(vol);
  node.onended=()=>{node=null;pos=0;show()};t0=ctx.currentTime;node.start(0,pos);
 }
-function radio(on){power=on;live.gain.value=on&&source=='radio'?1:0}
-function finish(){
- rec=false;if(!chunks.length)return show();
- const data=new Float32Array(chunks.length*4096);chunks.forEach((c,i)=>data.set(c,i*4096));chunks=[];
- halt();pos=0;make(data,ctx.sampleRate);store('readwrite',s=>s.put({data,rate:ctx.sampleRate},'tape'));
- saved='Записано. Жмите «Моя запись»';setTimeout(()=>{saved='';show()},4000);show();
-}
+function radio(on){power=on;sync()}
+function finish(){if(abort)abort.abort()}
 function make(data,rate){tape=ctx.createBuffer(1,data.length,rate);tape.getChannelData(0).set(data)}
 function store(mode,fn){return new Promise(ok=>{try{
  const o=indexedDB.open('radio90',1);o.onupgradeneeded=()=>o.result.createObjectStore('t');o.onerror=()=>ok();
@@ -154,7 +158,7 @@ const act={
  play:()=>source=='tape'?playTape():radio(true),
  pause:()=>{if(rec)finish();source=='tape'?halt():radio(false)},
  stop:()=>{if(rec)finish();halt();pos=0;radio(false)},
- rec:()=>{if(rec)return finish();select('radio');radio(true);chunks=[];rec=true},
+ rec:()=>{if(rec)return finish();select('radio');radio(true);record()},
  rew:()=>skip(-1),ff:()=>skip(1),
  mytape:()=>{if(source=='tape'){select('radio');radio(true)}else{if(rec)finish();select('tape');pos=0;playTape()}}
 };
@@ -163,7 +167,7 @@ for(const id of['fm','am'])$(id).onclick=()=>{init();if(source=='tape'){select('
 
 function setF(v){B().f=Math.max(B().min,Math.min(B().max,v));tune()}
 
-function setVol(v){volume=Math.max(0,Math.min(1,v));if(vol)vol.gain.value=volume;$('knob').firstElementChild.style.transform=`rotate(${volume*270-135}deg)`;$('knob').setAttribute('aria-valuenow',Math.round(volume*100))}
+function setVol(v){volume=Math.max(0,Math.min(1,v));if(vol)vol.gain.value=volume*2.5;$('knob').firstElementChild.style.transform=`rotate(${volume*270-135}deg)`;$('knob').setAttribute('aria-valuenow',Math.round(volume*100))}
 function drag(el,move,key){
  let p;el.onpointerdown=e=>{init();p=e;el.setPointerCapture(e.pointerId)};
  el.onpointermove=e=>{if(p){move(e.clientX-p.clientX,e.clientY-p.clientY);p=e}};
@@ -175,5 +179,6 @@ drag($('knob'),(dx,dy)=>setVol(volume+(dx-dy)/180),d=>setVol(volume+d*.05));
 new ResizeObserver(draw).observe($('dial'));
 setInterval(()=>{if(ctx)show()},250);
 setVol(volume);
+for(const ev of['touchend','click'])document.addEventListener(ev,()=>{if(ctx&&ctx.state!='running')ctx.resume()});
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script></body></html>
