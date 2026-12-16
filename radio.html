@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b0c0e">
+<title>Офлайн Радио — Без интернета</title>
+<style>
+  :root {
+    --bg: #0b0c0e;
+    --panel: #16181e;
+    --card: #1e2129;
+    --bd: rgba(255, 255, 255, .12);
+    --t: #f5f6f8;
+    --s: #9ea4b2;
+    --acc: #22d3ee;
+    --warm: #f59e0b;
+    --ok: #22c55e;
+  }
+
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+  html, body {
+    margin: 0;
+    min-height: 100dvh;
+    background: var(--bg);
+    color: var(--t);
+    font-family: -apple-system, "SF Pro Text", Roboto, sans-serif;
+    padding: env(safe-area-inset-top) 14px calc(18px + env(safe-area-inset-bottom)) 14px;
+  }
+
+  .wrap {
+    max-width: 640px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding-top: 6px;
+  }
+
+  .title { font-size: 18px; font-weight: 800; margin: 0; }
+  .sub { font-size: 12px; color: var(--s); margin-top: 2px; }
+
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 10px;
+    border-radius: 999px;
+    background: #14291d;
+    border: 1px solid rgba(34, 197, 94, .45);
+    color: #86efac;
+    font-size: 12px;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+
+  .badge i {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--ok);
+    box-shadow: 0 0 8px var(--ok);
+  }
+
+  .tuner-card {
+    background: var(--panel);
+    border: 1px solid var(--bd);
+    border-radius: 18px;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .freq-row {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .freq-val {
+    font-size: 34px;
+    font-weight: 900;
+    letter-spacing: -0.02em;
+    color: var(--acc);
+  }
+
+  .freq-val span { font-size: 14px; font-weight: 700; color: var(--s); }
+
+  .station-name { font-size: 15px; font-weight: 700; text-align: right; }
+  .station-desc { font-size: 12px; color: var(--s); text-align: right; margin-top: 2px; }
+
+  input[type="range"] {
+    width: 100%;
+    accent-color: var(--acc);
+    cursor: pointer;
+  }
+
+  .scale-marks {
+    display: flex;
+    justify-content: space-between;
+    font-size: 11px;
+    color: var(--s);
+  }
+
+  .waves {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .wave-btn {
+    background: var(--card);
+    border: 1px solid var(--bd);
+    border-radius: 12px;
+    padding: 10px 12px;
+    text-align: left;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+
+  .wave-btn.on {
+    border-color: var(--acc);
+    background: rgba(34, 211, 238, .12);
+  }
+
+  .wave-btn b { font-size: 13px; color: var(--t); }
+  .wave-btn small { font-size: 11px; color: var(--s); }
+
+  .controls {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+
+  .btn {
+    height: 40px;
+    padding: 0 14px;
+    border-radius: 12px;
+    border: 1px solid var(--bd);
+    background: var(--card);
+    color: var(--t);
+    font-weight: 700;
+    font-size: 13px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .btn.primary {
+    background: var(--acc);
+    border-color: var(--acc);
+    color: #091014;
+  }
+
+  .vol-box {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex: 1;
+    min-width: 150px;
+    background: var(--card);
+    border: 1px solid var(--bd);
+    border-radius: 12px;
+    padding: 0 10px;
+    height: 40px;
+    font-size: 12px;
+    color: var(--s);
+  }
+
+  #toast {
+    position: fixed;
+    bottom: 18px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: #232733;
+    border: 1px solid var(--bd);
+    color: var(--t);
+    padding: 8px 14px;
+    border-radius: 999px;
+    font-size: 12px;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity .2s;
+  }
+
+  #toast.on { opacity: 1; }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="head">
+      <div>
+        <h1 class="title">Офлайн Радио</h1>
+        <div class="sub">Локальные волны и сохранённые записи без интернета</div>
+      </div>
+      <div class="badge"><i></i><span>Без сети</span></div>
+    </header>
+
+    <section class="tuner-card">
+      <div class="freq-row">
+        <div class="freq-val"><span id="freqNum">88.4</span> <span>МГц</span></div>
+        <div>
+          <div class="station-name" id="stName">Волна 1 • Ночной пэд</div>
+          <div class="station-desc" id="stSrc">Встроенный генератор эфира</div>
+        </div>
+      </div>
+
+      <input type="range" id="freqSlider" min="88.0" max="108.0" step="0.1" value="88.4" aria-label="Частота радио">
+      <div class="scale-marks">
+        <span>88.0</span><span>93.0</span><span>98.0</span><span>103.0</span><span>108.0 МГц</span>
+      </div>
+
+      <div class="waves" id="wavesGrid"></div>
+
+      <div class="controls">
+        <button type="button" class="btn primary" id="btnPower">Включить эфир</button>
+        <button type="button" class="btn" id="btnUpload">Файл на волну</button>
+        <button type="button" class="btn" id="btnResetWave">Сброс волны</button>
+        <input type="file" id="filePick" accept="audio/*,.mp3,.wav,.m4a,.ogg" hidden>
+      </div>
+
+      <div class="vol-box">
+        <span>VOL</span>
+        <input type="range" id="volSlider" min="0" max="100" value="75" aria-label="Громкость радио">
+      </div>
+    </section>
+  </div>
+
+  <div id="toast"></div>
+
+  <script>
+    (() => {
+      const $ = id => document.getElementById(id);
+      const toast = msg => {
+        const el = $('toast');
+        el.textContent = msg;
+        el.classList.add('on');
+        clearTimeout(el.t);
+        el.t = setTimeout(() => el.classList.remove('on'), 2000);
+      };
+
+      const WAVES = [
+        { id: 'w1', freq: 88.4, title: 'Ночной пэд', notes: [110, 146.83, 164.81, 220], wave: 'sine', tempo: 1100 },
+        { id: 'w2', freq: 95.6, title: 'Пульс эфира', notes: [130.81, 196, 261.63, 293.66], wave: 'triangle', tempo: 520 },
+        { id: 'w3', freq: 101.4, title: 'Тёплый даб', notes: [98, 123.47, 146.83, 196], wave: 'sawtooth', tempo: 750 },
+        { id: 'w4', freq: 106.8, title: 'Короткие волны', notes: [220, 277.18, 329.63, 440], wave: 'sine', tempo: 380 }
+      ];
+
+      let db = null;
+      const customBlobs = {};
+
+      function openDB() {
+        return new Promise(res => {
+          if (!('indexedDB' in window)) return res();
+          const req = indexedDB.open('offlineRadioDB', 1);
+          req.onupgradeneeded = e => e.target.result.createObjectStore('waves', { keyPath: 'id' });
+          req.onsuccess = e => { db = e.target.result; res(); };
+          req.onerror = () => res();
+        });
+      }
+
+      function saveWaveBlob(id, blob) {
+        return new Promise((res, rej) => {
+          if (!db) return rej();
+          const tx = db.transaction('waves', 'readwrite');
+          tx.objectStore('waves').put({ id, blob, name: blob.name || 'Запись' });
+          tx.oncomplete = () => res();
+          tx.onerror = () => rej();
+        });
+      }
+
+      function loadWaveBlob(id) {
+        return new Promise(res => {
+          if (!db) return res(null);
+          const tx = db.transaction('waves', 'readonly');
+          const req = tx.objectStore('waves').get(id);
+          req.onsuccess = () => res(req.result || null);
+          req.onerror = () => res(null);
+        });
+      }
+
+      function deleteWaveBlob(id) {
+        return new Promise(res => {
+          if (!db) return res();
+          const tx = db.transaction('waves', 'readwrite');
+          tx.objectStore('waves').delete(id);
+          tx.oncomplete = () => res();
+          tx.onerror = () => res();
+        });
+      }
+
+      let activeIdx = 0;
+      let playing = false;
+      let volume = 0.75;
+      let ctx = null, masterGain = null, timer = null, step = 0;
+      const audioEl = new Audio();
+      audioEl.loop = true;
+
+      function ensureAudio() {
+        if (!ctx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          ctx = new AC();
+          masterGain = ctx.createGain();
+          masterGain.gain.value = volume;
+          masterGain.connect(ctx.destination);
+        }
+        if (ctx.state === 'suspended') ctx.resume().catch(() => {});
+      }
+
+      function playStaticBurst(duration = 0.14) {
+        try {
+          ensureAudio();
+          const len = Math.max(1, Math.floor(ctx.sampleRate * duration));
+          const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+          const data = buf.getChannelData(0);
+          for (let i = 0; i < len; i++) data[i] = (Math.random() * 2 - 1) * 0.18;
+          const src = ctx.createBufferSource();
+          src.buffer = buf;
+          const bp = ctx.createBiquadFilter();
+          bp.type = 'bandpass';
+          bp.frequency.value = 1800;
+          const g = ctx.createGain();
+          g.gain.setValueAtTime(0.25, ctx.currentTime);
+          g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + duration);
+          src.connect(bp); bp.connect(g); g.connect(masterGain);
+          src.start();
+        } catch {}
+      }
+
+      function stopSynth() {
+        clearInterval(timer);
+        timer = null;
+      }
+
+      function startCurrentWave() {
+        stopSynth();
+        audioEl.pause();
+        const w = WAVES[activeIdx];
+        if (!playing) return;
+
+        const custom = customBlobs[w.id];
+        if (custom && custom.url) {
+          audioEl.src = custom.url;
+          audioEl.volume = volume;
+          audioEl.play().catch(() => {});
+          return;
+        }
+
+        ensureAudio();
+        step = 0;
+        const tick = () => {
+          if (!playing || !ctx) return;
+          const f = w.notes[step % w.notes.length];
+          step++;
+          const now = ctx.currentTime;
+          const osc = ctx.createOscillator();
+          const g = ctx.createGain();
+          osc.type = w.wave;
+          osc.frequency.setValueAtTime(f, now);
+          g.gain.setValueAtTime(0.001, now);
+          g.gain.linearRampToValueAtTime(0.22, now + 0.04);
+          g.gain.exponentialRampToValueAtTime(0.001, now + Math.min(0.9, (w.tempo / 1000) * 0.85));
+          osc.connect(g);
+          g.connect(masterGain);
+          osc.start(now);
+          osc.stop(now + Math.min(0.95, (w.tempo / 1000) * 0.9));
+        };
+        tick();
+        timer = setInterval(tick, w.tempo);
+      }
+
+      function renderUI() {
+        const w = WAVES[activeIdx];
+        const custom = customBlobs[w.id];
+        $('freqNum').textContent = Number($('freqSlider').value).toFixed(1);
+        $('stName').textContent = `${w.freq.toFixed(1)} • ${w.title}`;
+        $('stSrc').textContent = custom ? `Файл: ${custom.name}` : 'Встроенный генератор эфира';
+        $('btnPower').textContent = playing ? 'Выключить эфир' : 'Включить эфир';
+
+        $('wavesGrid').innerHTML = WAVES.map((item, idx) => {
+          const hasCustom = Boolean(customBlobs[item.id]);
+          return `<button type="button" class="wave-btn ${idx === activeIdx ? 'on' : ''}" data-idx="${idx}">
+            <b>${item.freq.toFixed(1)} • ${item.title}</b>
+            <small>${hasCustom ? customBlobs[item.id].name : 'Синтез без сети'}</small>
+          </button>`;
+        }).join('');
+
+        $('wavesGrid').querySelectorAll('.wave-btn').forEach(btn => {
+          btn.onclick = () => selectWave(+btn.dataset.idx);
+        });
+      }
+
+      function selectWave(idx) {
+        activeIdx = Math.max(0, Math.min(WAVES.length - 1, idx));
+        $('freqSlider').value = WAVES[activeIdx].freq.toFixed(1);
+        playStaticBurst(0.12);
+        renderUI();
+        if (playing) startCurrentWave();
+      }
+
+      $('freqSlider').oninput = e => {
+        const val = parseFloat(e.target.value);
+        $('freqNum').textContent = val.toFixed(1);
+        playStaticBurst(0.06);
+        let nearest = 0;
+        let bestDist = Infinity;
+        WAVES.forEach((w, idx) => {
+          const d = Math.abs(w.freq - val);
+          if (d < bestDist) { bestDist = d; nearest = idx; }
+        });
+        if (bestDist < 0.7 && nearest !== activeIdx) {
+          activeIdx = nearest;
+          renderUI();
+          if (playing) startCurrentWave();
+        }
+      };
+
+      $('btnPower').onclick = () => {
+        playing = !playing;
+        if (playing) {
+          playStaticBurst(0.1);
+          startCurrentWave();
+          toast('Эфир включён');
+        } else {
+          stopSynth();
+          audioEl.pause();
+          toast('Эфир выключен');
+        }
+        renderUI();
+      };
+
+      $('btnUpload').onclick = () => {
+        $('filePick').value = '';
+        $('filePick').click();
+      };
+
+      $('filePick').onchange = async e => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const w = WAVES[activeIdx];
+        try { await saveWaveBlob(w.id, file); } catch {}
+        if (customBlobs[w.id]?.url) URL.revokeObjectURL(customBlobs[w.id].url);
+        customBlobs[w.id] = { url: URL.createObjectURL(file), name: file.name };
+        renderUI();
+        if (playing) startCurrentWave();
+        toast(`Файл сохранён на волну ${w.freq.toFixed(1)}`);
+      };
+
+      $('btnResetWave').onclick = async () => {
+        const w = WAVES[activeIdx];
+        if (customBlobs[w.id]?.url) URL.revokeObjectURL(customBlobs[w.id].url);
+        delete customBlobs[w.id];
+        try { await deleteWaveBlob(w.id); } catch {}
+        renderUI();
+        if (playing) startCurrentWave();
+        toast('Волна возвращена к генератору');
+      };
+
+      $('volSlider').oninput = e => {
+        volume = (+e.target.value) / 100;
+        audioEl.volume = volume;
+        if (masterGain && ctx) masterGain.gain.value = volume;
+      };
+
+      (async () => {
+        await openDB();
+        for (const w of WAVES) {
+          const rec = await loadWaveBlob(w.id);
+          if (rec && rec.blob) {
+            customBlobs[w.id] = { url: URL.createObjectURL(rec.blob), name: rec.name || 'Файл' };
+          }
+        }
+        renderUI();
+      })();
+    })();
+  </script>
+</body>
+</html>
