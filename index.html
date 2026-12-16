@@ -181,4 +181,14 @@ setInterval(()=>{if(ctx)show()},250);
 setVol(volume);
 for(const ev of['touchend','click'])document.addEventListener(ev,()=>{if(ctx&&ctx.state!='running')ctx.resume()});
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+async function loadStations(country='RU'){
+  try{
+    const r=await fetch('https://de1.api.radio-browser.info/json/stations/search?countrycode='+country+'&codec=MP3&is_https=true&hidebroken=true&order=clickcount&reverse=true&limit=7');
+    const list=await r.json();
+    if(!list.length)return;
+    bands.FM.st=list.map((s,i)=>[91+i*2.5,s.name.trim().slice(0,28),s.url_resolved]);
+    tune();
+  }catch(e){console.log('Каталог недоступен',e)}
+}
+loadStations();
 </script></body></html>
