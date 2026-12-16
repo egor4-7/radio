@@ -1,492 +1,178 @@
-<!DOCTYPE html>
-<html lang="ru">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#0b0c0e">
-<title>Офлайн Радио — Без интернета</title>
+<!doctype html>
+<html lang="ru"><head>
+<meta charset="utf-8">
+<title>Радио 90</title>
+<meta name="claude:search" content="Ретро-радио в стиле 90-х с переключателем FM/AM, шкалой настройки и кассетными кнопками. Можно записывать, перематывать и слушать запись. Станции синтезированы в браузере, скевоморфный дизайн со стеклом и металлом.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
 <style>
-  :root {
-    --bg: #0b0c0e;
-    --panel: #16181e;
-    --card: #1e2129;
-    --bd: rgba(255, 255, 255, .12);
-    --t: #f5f6f8;
-    --s: #9ea4b2;
-    --acc: #22d3ee;
-    --warm: #f59e0b;
-    --ok: #22c55e;
-  }
+:root{box-sizing:border-box;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px);color-scheme:light}
+*{box-sizing:border-box;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0}
+html{background:repeating-linear-gradient(90deg,#fff1 0 1px,#0000000a 1px 3px),#a9a6ac}
+body::before,body::after{position:fixed;left:0;right:0;overflow:hidden;pointer-events:none;background:radial-gradient(circle,#2c2933 0 2px,#fff6 2.5px,#0000 3px) 0 0/9px 9px}
+body::before{content:"РАДИО 90";top:0;height:env(safe-area-inset-top,0px);display:flex;justify-content:center;align-items:flex-end;padding-bottom:calc(env(safe-area-inset-top,0px)/5);font-size:22px;color:#2c2933;text-shadow:0 0 4px #fff,0 0 8px #fff,0 1px 0 #fff}
+body::after{content:"";bottom:0;height:env(safe-area-inset-bottom,0px)}
+body{display:grid;gap:2vmin;padding:2vmin;grid-template:"dial" 1.5fr "mid" 1fr "keys" auto/100%;font:600 clamp(13px,2.2vmin,22px) "Arial Narrow","HelveticaNeue-CondensedBold",sans-serif;color:#2c2933;background:repeating-linear-gradient(90deg,#fff1 0 1px,#0000000a 1px 3px),linear-gradient(160deg,#d8d6da,#99969d 60%,#b9b7bc)}
+#dial{grid-area:dial;position:relative;min-height:0;border-radius:18px;background:linear-gradient(#211b2c,#3d3449);box-shadow:inset 0 8px 18px #000c,0 2px 0 #fff;overflow:hidden;touch-action:none;cursor:ew-resize}
+canvas{width:100%;height:100%;display:block}
+#glass{position:absolute;inset:0;pointer-events:none;background:linear-gradient(115deg,#fff3,#fff0 35% 70%,#fff1)}
+#lcd{position:absolute;left:12px;right:12px;bottom:12px;padding:1.4vmin 14px;border-radius:12px;color:#ffd577;background:#ffffff17;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid #fff3;display:flex;justify-content:space-between;gap:8px;pointer-events:none;font-size:1.2em}
+#mid{grid-area:mid;display:flex;align-items:center;justify-content:space-around;min-height:0;gap:8px}
+.sw{display:flex;flex-direction:column;gap:1.6vmin}
+button{font:inherit;color:inherit;border:1px solid #0005;border-radius:10px;background:linear-gradient(#fdfcf8,#cfcbc0);box-shadow:0 5px 0 #77737c,0 9px 12px #0006,inset 0 1px 0 #fff;cursor:pointer;min-height:44px;padding:4px 12px}
+button:active,button.on{transform:translateY(4px);box-shadow:0 1px 0 #77737c,inset 0 3px 8px #0006}
+button.on::after{content:"";display:block;width:8px;height:8px;margin:2px auto 0;border-radius:50%;background:#f4600c;box-shadow:0 0 8px #f4600c}
+#knob{width:min(24vh,38vw);aspect-ratio:1;border-radius:50%;position:relative;touch-action:none;cursor:grab;background:repeating-conic-gradient(#666 0 3deg,#ddd 3deg 6deg);box-shadow:0 14px 24px #0008}
+#knob div{position:absolute;inset:9%;border-radius:50%;background:conic-gradient(#eee,#999,#eee,#999,#eee);box-shadow:inset 0 0 0 2px #fff8,0 2px 6px #0007}
+#knob div::after{content:"";position:absolute;left:calc(50% - 4px);top:8%;width:8px;height:22%;border-radius:4px;background:#f4600c}
+#keys{grid-area:keys;display:grid;grid-template-columns:repeat(3,1fr);gap:12px 6px;padding:10px 10px 14px;border-radius:16px;background:#35313d;box-shadow:inset 0 3px 8px #000b,0 1px 0 #fff}
+#keys button{min-height:max(52px,8vh);font-size:1.5em}
+#keys small{display:block;font-size:.55em}
+#rec{color:#c92a0c}
+#keys svg{display:block;width:1.2em;height:1.2em;margin:0 auto;fill:currentColor}
+#mytape{grid-column:1/-1}
+@media(orientation:landscape){
+ body{grid-template:"dial mid" 1fr "keys keys" auto/2fr 1fr}
+ #mid{display:grid;grid-template:auto minmax(0,1fr)/100%;justify-items:center;gap:2vh}
+ .sw{flex-direction:row}
+ #knob{height:100%;max-height:min(45vh,26vw);width:auto;align-self:center}
+ #keys{grid-template-columns:repeat(7,1fr);padding:8px 8px 12px}
+ #mytape{grid-column:auto}
+ #keys button{min-height:max(52px,10vh);padding:4px}
+}
+</style></head><body>
+<div id="dial" role="slider" tabindex="0" aria-label="Настройка частоты"><canvas></canvas><div id="glass"></div><div id="lcd" aria-live="polite"><span id="name">Нажмите «Плей»</span><span id="time"></span></div></div>
+<div id="mid">
+ <div class="sw"><button id="fm" class="on">FM</button><button id="am">AM</button></div>
+ <div id="knob" role="slider" tabindex="0" aria-label="Громкость"><div></div></div>
+</div>
+<div id="keys">
+ <button id="rec"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/></svg><small>Запись</small></button><button id="stop"><svg viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="1.5"/></svg><small>Стоп</small></button><button id="play"><svg viewBox="0 0 24 24"><path d="M7 4.5v15l12-7.5z"/></svg><small>Плей</small></button>
+ <button id="pause"><svg viewBox="0 0 24 24"><path d="M6 5h4.5v14H6zM13.500 5H18v14h-4.500z"/></svg><small>Пауза</small></button><button id="rew"><svg viewBox="0 0 24 24"><path d="M12 5v14L2 12zM22 5v14l-10-7z"/></svg><small>Назад</small></button><button id="ff"><svg viewBox="0 0 24 24"><path d="M2 5l10 7-10 7zM12 5l10 7-10 7z"/></svg><small>Вперёд</small></button>
+ <button id="mytape"><svg viewBox="0 0 24 24"><path fill-rule="evenodd" d="M2 5h20v14H2zM7.500 9a2.500 2.500 0 100 5 2.500 2.500 0 100-5zM16.500 9a2.500 2.500 0 100 5 2.500 2.500 0 100-5z"/></svg><small>Моя запись</small></button>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+const bands={FM:{min:88,max:108,f:91,st:[[91,'Ночной эфир',110,.5,'triangle'],[96.5,'Дискотека',130,.22,'square'],[101,'Маяк-волна',98,.34,'sine'],[105.5,'Синтез FM',146,.28,'sawtooth']]},
+AM:{min:530,max:1600,f:700,st:[[700,'Длинный вечер',87,.55,'sine'],[1050,'Старый приёмник',123,.4,'triangle'],[1400,'Морзе-бит',220,.18,'square']]}};
+let band='FM',source='radio',ctx,vol,live,tuner,music,hiss,filter,power=false,volume=.7;
+let saved='',rec=false,chunks=[],tape=null,node=null,pos=0,t0=0,next=0,step=0;
+const B=()=>bands[band];
+const near=()=>B().st.reduce((a,s)=>Math.abs(s[0]-B().f)<Math.abs(a[0]-B().f)?s:a);
 
-  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+function init(){
+ if(ctx)return ctx.resume();
+ if(navigator.audioSession)navigator.audioSession.type='playback';
+ ctx=new(window.AudioContext||window.webkitAudioContext)();
+ const gain=(to,v=1)=>{const g=ctx.createGain();g.gain.value=v;g.connect(to);return g};
+ vol=gain(ctx.destination,volume);live=gain(vol,0);
+ filter=ctx.createBiquadFilter();filter.connect(live);
+ tuner=gain(filter);music=gain(tuner);hiss=gain(tuner,0);
+ const b=ctx.createBuffer(1,ctx.sampleRate*2,ctx.sampleRate),d=b.getChannelData(0);
+ for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
+ const n=ctx.createBufferSource();n.buffer=b;n.loop=true;n.connect(hiss);n.start();
+ const p=ctx.createScriptProcessor(4096,1,1);
+ p.onaudioprocess=e=>{if(!rec)return;chunks.push(e.inputBuffer.getChannelData(0).slice());
+  if(chunks.length*4096/ctx.sampleRate>=180)finish()};
+ filter.connect(p);p.connect(ctx.destination);
+ tune();setInterval(sequence,50);load();
+}
+// Простой генератор «станций»
+function sequence(){
+ if(!power&&!rec)return;
+ const [,,root,len,type]=near(),scale=[0,3,5,7,10,12,15,10];
+ if(next<ctx.currentTime)next=ctx.currentTime+.05;
+ while(next<ctx.currentTime+.2){
+  note(root*2*2**(scale[(step*3+(step>>3))%8]/12),len*.9,type,.12);
+  if(step%4==0)note(root/(step%8?1.5:1),len*3,'sine',.25);
+  next+=len;step++;
+ }
+}
+function note(f,d,type,v){
+ const o=ctx.createOscillator(),g=ctx.createGain();o.type=type;o.frequency.value=f;
+ g.gain.setValueAtTime(v,next);g.gain.exponentialRampToValueAtTime(.001,next+d);
+ o.connect(g);g.connect(music);o.start(next);o.stop(next+d);
+}
+function tune(){
+ const s=near(),off=Math.min(1,Math.abs(s[0]-B().f)/(band=='FM'?1.2:70));
+ if(ctx){music.gain.value=1-off;hiss.gain.value=.01+off*.2;
+  filter.type=band=='AM'?'bandpass':'allpass';filter.frequency.value=900;filter.Q.value=.6}
+ draw();show();
+}
+function draw(){
+ const c=document.querySelector('canvas'),r=devicePixelRatio,w=c.clientWidth,h=c.clientHeight,x=c.getContext('2d');
+ c.width=w*r;c.height=h*r;x.scale(r,r);
+ const am=band=='AM',u=am?10:.2,px=Math.max(9,w/45),f=B().f;
+ x.textAlign='center';x.fillStyle='#ddd8e6';x.font=`${Math.min(h/4,w/7)}px "Arial Narrow",sans-serif`;
+ x.fillText(am?Math.round(f):f.toFixed(1),w/2,h*.3);
+ for(let i=Math.round(B().min/u);i<=Math.round(B().max/u);i++){
+  const v=i*u,X=w/2+(v-f)/u*px,big=i%10==0;
+  x.fillStyle=big?'#e8b648':'#8d849d';x.fillRect(X,h*.42,2,big?h*.14:h*.07);
+  if(big){x.font=`${Math.max(18,h/13)}px "Arial Narrow",sans-serif`;x.fillText(Math.round(v),X,h*.66)}
+ }
+ x.shadowColor='#f4a020';x.shadowBlur=12;x.fillStyle='#f0b040';x.fillRect(w/2-2,h*.34,4,h*.4);
+}
+function show(){
+ const fmt=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
+ const len=tape?tape.duration:0;
+ $('mytape').classList.toggle('on',source=='tape');
+ $('name').textContent=saved&&!rec&&source=='radio'?saved:source=='tape'?(tape?'Моя запись':'Записи пока нет'):(Math.abs(near()[0]-B().f)<(band=='FM'?.6:30)?near()[1]:'Помехи');
+ $('time').textContent=rec?'● '+fmt(chunks.length*4096/ctx.sampleRate):source=='tape'?fmt(current())+' / '+fmt(len):band+(power?'':' · выкл');
+ $('play').classList.toggle('on',power||!!node);$('rec').classList.toggle('on',rec);
+}
+const current=()=>node?Math.min(tape.duration,pos+ctx.currentTime-t0):pos;
+function halt(){if(!node)return;pos=current();node.onended=null;node.stop();node=null}
+function playTape(){
+ if(!tape||node)return;if(pos>=tape.duration-.05)pos=0;
+ node=ctx.createBufferSource();node.buffer=tape;node.connect(vol);
+ node.onended=()=>{node=null;pos=0;show()};t0=ctx.currentTime;node.start(0,pos);
+}
+function radio(on){power=on;live.gain.value=on&&source=='radio'?1:0}
+function finish(){
+ rec=false;if(!chunks.length)return show();
+ const data=new Float32Array(chunks.length*4096);chunks.forEach((c,i)=>data.set(c,i*4096));chunks=[];
+ halt();pos=0;make(data,ctx.sampleRate);store('readwrite',s=>s.put({data,rate:ctx.sampleRate},'tape'));
+ saved='Записано. Жмите «Моя запись»';setTimeout(()=>{saved='';show()},4000);show();
+}
+function make(data,rate){tape=ctx.createBuffer(1,data.length,rate);tape.getChannelData(0).set(data)}
+function store(mode,fn){return new Promise(ok=>{try{
+ const o=indexedDB.open('radio90',1);o.onupgradeneeded=()=>o.result.createObjectStore('t');o.onerror=()=>ok();
+ o.onsuccess=()=>{const t=o.result.transaction('t',mode),q=fn(t.objectStore('t'));t.oncomplete=()=>ok(q.result);t.onabort=()=>ok()};
+}catch{ok()}})}
+async function load(){const s=await store('readonly',s=>s.get('tape'));if(s&&!tape){make(s.data,s.rate);if(source=='tape')playTape();show()}}
 
-  html, body {
-    margin: 0;
-    min-height: 100dvh;
-    background: var(--bg);
-    color: var(--t);
-    font-family: -apple-system, "SF Pro Text", Roboto, sans-serif;
-    padding: env(safe-area-inset-top) 14px calc(18px + env(safe-area-inset-bottom)) 14px;
-  }
+function select(src){halt();source=src;radio(src=='radio'&&power);if(src=='tape')power=false;
+ saved='';}
+function skip(d){
+ if(source=='tape'){if(!tape)return;const was=!!node;halt();pos=Math.max(0,Math.min(tape.duration,pos+5*d));if(was)playTape();return}
+ const l=B().st.map(s=>s[0]),n=d>0?l.find(v=>v>B().f+.01)??l[0]:[...l].reverse().find(v=>v<B().f-.01)??l.at(-1);
+ setF(n);
+}
+const act={
+ play:()=>source=='tape'?playTape():radio(true),
+ pause:()=>{if(rec)finish();source=='tape'?halt():radio(false)},
+ stop:()=>{if(rec)finish();halt();pos=0;radio(false)},
+ rec:()=>{if(rec)return finish();select('radio');radio(true);chunks=[];rec=true},
+ rew:()=>skip(-1),ff:()=>skip(1),
+ mytape:()=>{if(source=='tape'){select('radio');radio(true)}else{if(rec)finish();select('tape');pos=0;playTape()}}
+};
+for(const id in act)$(id).onclick=()=>{init();act[id]();show()};
+for(const id of['fm','am'])$(id).onclick=()=>{init();if(source=='tape'){select('radio');radio(true)}band=id.toUpperCase();$('fm').classList.toggle('on',id=='fm');$('am').classList.toggle('on',id=='am');tune()};
 
-  .wrap {
-    max-width: 640px;
-    margin: 0 auto;
-    display: flex;
-    flex-direction: column;
-    gap: 14px;
-  }
+function setF(v){B().f=Math.max(B().min,Math.min(B().max,v));tune()}
 
-  .head {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 10px;
-    padding-top: 6px;
-  }
-
-  .title { font-size: 18px; font-weight: 800; margin: 0; }
-  .sub { font-size: 12px; color: var(--s); margin-top: 2px; }
-
-  .badge {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    padding: 6px 10px;
-    border-radius: 999px;
-    background: #14291d;
-    border: 1px solid rgba(34, 197, 94, .45);
-    color: #86efac;
-    font-size: 12px;
-    font-weight: 700;
-    white-space: nowrap;
-  }
-
-  .badge i {
-    width: 7px;
-    height: 7px;
-    border-radius: 50%;
-    background: var(--ok);
-    box-shadow: 0 0 8px var(--ok);
-  }
-
-  .tuner-card {
-    background: var(--panel);
-    border: 1px solid var(--bd);
-    border-radius: 18px;
-    padding: 16px;
-    display: flex;
-    flex-direction: column;
-    gap: 14px;
-  }
-
-  .freq-row {
-    display: flex;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: 12px;
-  }
-
-  .freq-val {
-    font-size: 34px;
-    font-weight: 900;
-    letter-spacing: -0.02em;
-    color: var(--acc);
-  }
-
-  .freq-val span { font-size: 14px; font-weight: 700; color: var(--s); }
-
-  .station-name { font-size: 15px; font-weight: 700; text-align: right; }
-  .station-desc { font-size: 12px; color: var(--s); text-align: right; margin-top: 2px; }
-
-  input[type="range"] {
-    width: 100%;
-    accent-color: var(--acc);
-    cursor: pointer;
-  }
-
-  .scale-marks {
-    display: flex;
-    justify-content: space-between;
-    font-size: 11px;
-    color: var(--s);
-  }
-
-  .waves {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 8px;
-  }
-
-  .wave-btn {
-    background: var(--card);
-    border: 1px solid var(--bd);
-    border-radius: 12px;
-    padding: 10px 12px;
-    text-align: left;
-    cursor: pointer;
-    display: flex;
-    flex-direction: column;
-    gap: 3px;
-  }
-
-  .wave-btn.on {
-    border-color: var(--acc);
-    background: rgba(34, 211, 238, .12);
-  }
-
-  .wave-btn b { font-size: 13px; color: var(--t); }
-  .wave-btn small { font-size: 11px; color: var(--s); }
-
-  .controls {
-    display: flex;
-    gap: 8px;
-    flex-wrap: wrap;
-    align-items: center;
-  }
-
-  .btn {
-    height: 40px;
-    padding: 0 14px;
-    border-radius: 12px;
-    border: 1px solid var(--bd);
-    background: var(--card);
-    color: var(--t);
-    font-weight: 700;
-    font-size: 13px;
-    cursor: pointer;
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-  }
-
-  .btn.primary {
-    background: var(--acc);
-    border-color: var(--acc);
-    color: #091014;
-  }
-
-  .vol-box {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    flex: 1;
-    min-width: 150px;
-    background: var(--card);
-    border: 1px solid var(--bd);
-    border-radius: 12px;
-    padding: 0 10px;
-    height: 40px;
-    font-size: 12px;
-    color: var(--s);
-  }
-
-  #toast {
-    position: fixed;
-    bottom: 18px;
-    left: 50%;
-    transform: translateX(-50%);
-    background: #232733;
-    border: 1px solid var(--bd);
-    color: var(--t);
-    padding: 8px 14px;
-    border-radius: 999px;
-    font-size: 12px;
-    opacity: 0;
-    pointer-events: none;
-    transition: opacity .2s;
-  }
-
-  #toast.on { opacity: 1; }
-</style>
-</head>
-<body>
-  <div class="wrap">
-    <header class="head">
-      <div>
-        <h1 class="title">Офлайн Радио</h1>
-        <div class="sub">Локальные волны и сохранённые записи без интернета</div>
-      </div>
-      <div class="badge"><i></i><span>Без сети</span></div>
-    </header>
-
-    <section class="tuner-card">
-      <div class="freq-row">
-        <div class="freq-val"><span id="freqNum">88.4</span> <span>МГц</span></div>
-        <div>
-          <div class="station-name" id="stName">Волна 1 • Ночной пэд</div>
-          <div class="station-desc" id="stSrc">Встроенный генератор эфира</div>
-        </div>
-      </div>
-
-      <input type="range" id="freqSlider" min="88.0" max="108.0" step="0.1" value="88.4" aria-label="Частота радио">
-      <div class="scale-marks">
-        <span>88.0</span><span>93.0</span><span>98.0</span><span>103.0</span><span>108.0 МГц</span>
-      </div>
-
-      <div class="waves" id="wavesGrid"></div>
-
-      <div class="controls">
-        <button type="button" class="btn primary" id="btnPower">Включить эфир</button>
-        <button type="button" class="btn" id="btnUpload">Файл на волну</button>
-        <button type="button" class="btn" id="btnResetWave">Сброс волны</button>
-        <input type="file" id="filePick" accept="audio/*,.mp3,.wav,.m4a,.ogg" hidden>
-      </div>
-
-      <div class="vol-box">
-        <span>VOL</span>
-        <input type="range" id="volSlider" min="0" max="100" value="75" aria-label="Громкость радио">
-      </div>
-    </section>
-  </div>
-
-  <div id="toast"></div>
-
-  <script>
-    (() => {
-      const $ = id => document.getElementById(id);
-      const toast = msg => {
-        const el = $('toast');
-        el.textContent = msg;
-        el.classList.add('on');
-        clearTimeout(el.t);
-        el.t = setTimeout(() => el.classList.remove('on'), 2000);
-      };
-
-      const WAVES = [
-        { id: 'w1', freq: 88.4, title: 'Ночной пэд', notes: [110, 146.83, 164.81, 220], wave: 'sine', tempo: 1100 },
-        { id: 'w2', freq: 95.6, title: 'Пульс эфира', notes: [130.81, 196, 261.63, 293.66], wave: 'triangle', tempo: 520 },
-        { id: 'w3', freq: 101.4, title: 'Тёплый даб', notes: [98, 123.47, 146.83, 196], wave: 'sawtooth', tempo: 750 },
-        { id: 'w4', freq: 106.8, title: 'Короткие волны', notes: [220, 277.18, 329.63, 440], wave: 'sine', tempo: 380 }
-      ];
-
-      let db = null;
-      const customBlobs = {};
-
-      function openDB() {
-        return new Promise(res => {
-          if (!('indexedDB' in window)) return res();
-          const req = indexedDB.open('offlineRadioDB', 1);
-          req.onupgradeneeded = e => e.target.result.createObjectStore('waves', { keyPath: 'id' });
-          req.onsuccess = e => { db = e.target.result; res(); };
-          req.onerror = () => res();
-        });
-      }
-
-      function saveWaveBlob(id, blob) {
-        return new Promise((res, rej) => {
-          if (!db) return rej();
-          const tx = db.transaction('waves', 'readwrite');
-          tx.objectStore('waves').put({ id, blob, name: blob.name || 'Запись' });
-          tx.oncomplete = () => res();
-          tx.onerror = () => rej();
-        });
-      }
-
-      function loadWaveBlob(id) {
-        return new Promise(res => {
-          if (!db) return res(null);
-          const tx = db.transaction('waves', 'readonly');
-          const req = tx.objectStore('waves').get(id);
-          req.onsuccess = () => res(req.result || null);
-          req.onerror = () => res(null);
-        });
-      }
-
-      function deleteWaveBlob(id) {
-        return new Promise(res => {
-          if (!db) return res();
-          const tx = db.transaction('waves', 'readwrite');
-          tx.objectStore('waves').delete(id);
-          tx.oncomplete = () => res();
-          tx.onerror = () => res();
-        });
-      }
-
-      let activeIdx = 0;
-      let playing = false;
-      let volume = 0.75;
-      let ctx = null, masterGain = null, timer = null, step = 0;
-      const audioEl = new Audio();
-      audioEl.loop = true;
-
-      function ensureAudio() {
-        if (!ctx) {
-          const AC = window.AudioContext || window.webkitAudioContext;
-          ctx = new AC();
-          masterGain = ctx.createGain();
-          masterGain.gain.value = volume;
-          masterGain.connect(ctx.destination);
-        }
-        if (ctx.state === 'suspended') ctx.resume().catch(() => {});
-      }
-
-      function playStaticBurst(duration = 0.14) {
-        try {
-          ensureAudio();
-          const len = Math.max(1, Math.floor(ctx.sampleRate * duration));
-          const buf = ctx.createBuffer(1, len, ctx.sampleRate);
-          const data = buf.getChannelData(0);
-          for (let i = 0; i < len; i++) data[i] = (Math.random() * 2 - 1) * 0.18;
-          const src = ctx.createBufferSource();
-          src.buffer = buf;
-          const bp = ctx.createBiquadFilter();
-          bp.type = 'bandpass';
-          bp.frequency.value = 1800;
-          const g = ctx.createGain();
-          g.gain.setValueAtTime(0.25, ctx.currentTime);
-          g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + duration);
-          src.connect(bp); bp.connect(g); g.connect(masterGain);
-          src.start();
-        } catch {}
-      }
-
-      function stopSynth() {
-        clearInterval(timer);
-        timer = null;
-      }
-
-      function startCurrentWave() {
-        stopSynth();
-        audioEl.pause();
-        const w = WAVES[activeIdx];
-        if (!playing) return;
-
-        const custom = customBlobs[w.id];
-        if (custom && custom.url) {
-          audioEl.src = custom.url;
-          audioEl.volume = volume;
-          audioEl.play().catch(() => {});
-          return;
-        }
-
-        ensureAudio();
-        step = 0;
-        const tick = () => {
-          if (!playing || !ctx) return;
-          const f = w.notes[step % w.notes.length];
-          step++;
-          const now = ctx.currentTime;
-          const osc = ctx.createOscillator();
-          const g = ctx.createGain();
-          osc.type = w.wave;
-          osc.frequency.setValueAtTime(f, now);
-          g.gain.setValueAtTime(0.001, now);
-          g.gain.linearRampToValueAtTime(0.22, now + 0.04);
-          g.gain.exponentialRampToValueAtTime(0.001, now + Math.min(0.9, (w.tempo / 1000) * 0.85));
-          osc.connect(g);
-          g.connect(masterGain);
-          osc.start(now);
-          osc.stop(now + Math.min(0.95, (w.tempo / 1000) * 0.9));
-        };
-        tick();
-        timer = setInterval(tick, w.tempo);
-      }
-
-      function renderUI() {
-        const w = WAVES[activeIdx];
-        const custom = customBlobs[w.id];
-        $('freqNum').textContent = Number($('freqSlider').value).toFixed(1);
-        $('stName').textContent = `${w.freq.toFixed(1)} • ${w.title}`;
-        $('stSrc').textContent = custom ? `Файл: ${custom.name}` : 'Встроенный генератор эфира';
-        $('btnPower').textContent = playing ? 'Выключить эфир' : 'Включить эфир';
-
-        $('wavesGrid').innerHTML = WAVES.map((item, idx) => {
-          const hasCustom = Boolean(customBlobs[item.id]);
-          return `<button type="button" class="wave-btn ${idx === activeIdx ? 'on' : ''}" data-idx="${idx}">
-            <b>${item.freq.toFixed(1)} • ${item.title}</b>
-            <small>${hasCustom ? customBlobs[item.id].name : 'Синтез без сети'}</small>
-          </button>`;
-        }).join('');
-
-        $('wavesGrid').querySelectorAll('.wave-btn').forEach(btn => {
-          btn.onclick = () => selectWave(+btn.dataset.idx);
-        });
-      }
-
-      function selectWave(idx) {
-        activeIdx = Math.max(0, Math.min(WAVES.length - 1, idx));
-        $('freqSlider').value = WAVES[activeIdx].freq.toFixed(1);
-        playStaticBurst(0.12);
-        renderUI();
-        if (playing) startCurrentWave();
-      }
-
-      $('freqSlider').oninput = e => {
-        const val = parseFloat(e.target.value);
-        $('freqNum').textContent = val.toFixed(1);
-        playStaticBurst(0.06);
-        let nearest = 0;
-        let bestDist = Infinity;
-        WAVES.forEach((w, idx) => {
-          const d = Math.abs(w.freq - val);
-          if (d < bestDist) { bestDist = d; nearest = idx; }
-        });
-        if (bestDist < 0.7 && nearest !== activeIdx) {
-          activeIdx = nearest;
-          renderUI();
-          if (playing) startCurrentWave();
-        }
-      };
-
-      $('btnPower').onclick = () => {
-        playing = !playing;
-        if (playing) {
-          playStaticBurst(0.1);
-          startCurrentWave();
-          toast('Эфир включён');
-        } else {
-          stopSynth();
-          audioEl.pause();
-          toast('Эфир выключен');
-        }
-        renderUI();
-      };
-
-      $('btnUpload').onclick = () => {
-        $('filePick').value = '';
-        $('filePick').click();
-      };
-
-      $('filePick').onchange = async e => {
-        const file = e.target.files && e.target.files[0];
-        if (!file) return;
-        const w = WAVES[activeIdx];
-        try { await saveWaveBlob(w.id, file); } catch {}
-        if (customBlobs[w.id]?.url) URL.revokeObjectURL(customBlobs[w.id].url);
-        customBlobs[w.id] = { url: URL.createObjectURL(file), name: file.name };
-        renderUI();
-        if (playing) startCurrentWave();
-        toast(`Файл сохранён на волну ${w.freq.toFixed(1)}`);
-      };
-
-      $('btnResetWave').onclick = async () => {
-        const w = WAVES[activeIdx];
-        if (customBlobs[w.id]?.url) URL.revokeObjectURL(customBlobs[w.id].url);
-        delete customBlobs[w.id];
-        try { await deleteWaveBlob(w.id); } catch {}
-        renderUI();
-        if (playing) startCurrentWave();
-        toast('Волна возвращена к генератору');
-      };
-
-      $('volSlider').oninput = e => {
-        volume = (+e.target.value) / 100;
-        audioEl.volume = volume;
-        if (masterGain && ctx) masterGain.gain.value = volume;
-      };
-
-      (async () => {
-        await openDB();
-        for (const w of WAVES) {
-          const rec = await loadWaveBlob(w.id);
-          if (rec && rec.blob) {
-            customBlobs[w.id] = { url: URL.createObjectURL(rec.blob), name: rec.name || 'Файл' };
-          }
-        }
-        renderUI();
-      })();
-    })();
-  </script>
-</body>
-</html>
+function setVol(v){volume=Math.max(0,Math.min(1,v));if(vol)vol.gain.value=volume;$('knob').firstElementChild.style.transform=`rotate(${volume*270-135}deg)`;$('knob').setAttribute('aria-valuenow',Math.round(volume*100))}
+function drag(el,move,key){
+ let p;el.onpointerdown=e=>{init();p=e;el.setPointerCapture(e.pointerId)};
+ el.onpointermove=e=>{if(p){move(e.clientX-p.clientX,e.clientY-p.clientY);p=e}};
+ el.onpointerup=el.onpointercancel=()=>p=null;
+ el.onkeydown=e=>{const d={ArrowRight:1,ArrowUp:1,ArrowLeft:-1,ArrowDown:-1}[e.key];if(d){e.preventDefault();init();key(d)}};
+}
+drag($('dial'),dx=>setF(B().f-dx*(band=='FM'?.025:1.6)),d=>setF(B().f+d*(band=='FM'?.1:10)));
+drag($('knob'),(dx,dy)=>setVol(volume+(dx-dy)/180),d=>setVol(volume+d*.05));
+new ResizeObserver(draw).observe($('dial'));
+setInterval(()=>{if(ctx)show()},250);
+setVol(volume);
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script></body></html>
