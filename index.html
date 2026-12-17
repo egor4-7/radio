@@ -181,14 +181,23 @@ setInterval(()=>{if(ctx)show()},250);
 setVol(volume);
 for(const ev of['touchend','click'])document.addEventListener(ev,()=>{if(ctx&&ctx.state!='running')ctx.resume()});
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
-async function loadStations(country='RU'){
-  try{
-    const r=await fetch('https://de1.api.radio-browser.info/json/stations/search?countrycode='+country+'&codec=MP3&is_https=true&hidebroken=true&order=clickcount&reverse=true&limit=7');
-    const list=await r.json();
-    if(!list.length)return;
-    bands.FM.st=list.map((s,i)=>[91+i*2.5,s.name.trim().slice(0,28),s.url_resolved]);
-    tune();
-  }catch(e){console.log('Каталог недоступен',e)}
+const MY=[['Маруся','Marusya'],['Ретро FM','Retro FM'],['Вести ФМ','Вести FM','Vesti FM'],
+['Русское Радио','Russkoe Radio'],['Дорожное','Dorognoe'],['Новое Радио','Novoe Radio'],
+['Европа Плюс','Europa Plus'],['Рекорд','Radio Record'],['Маяк','Mayak'],['Монте','Monte Carlo'],
+['Детское радио','Detskoe Radio','Детское']];
+
+async function find(names){
+  for(const n of names){
+    try{
+      const q=new URLSearchParams({name:n,countrycode:'RU',is_https:'true',hidebroken:'true',order:'clickcount',reverse:'true',limit:10});
+      const list=await(await fetch('https://de1.api.radio-browser.info/json/stations/search?'+q)).json();
+      const s=list.find(x=>!x.hls&&['MP3','AAC','AAC+'].includes(x.codec));
+      if(s)return [names[0],s.url_resolved];
+    }catch(e){}
+  }
 }
-loadStations();
+Promise.all(MY.map(find)).then(r=>{
+  const st=r.filter(Boolean).map((s,i)=>[89+i*1.8,s[0],s[1]]);
+  if(st.length){bands.FM.st=st;bands.FM.f=89;tune()}
+});
 </script></body></html>
