@@ -332,6 +332,7 @@
 
 <script>
 (() => {
+  const PREFS_KEY = 'radio90_prefs_v1';
   const STATIONS = {
     FM: [
       { freq: 91.0, name: 'Groove Salad', url: 'https://ice1.somafm.com/groovesalad-128-mp3' },
@@ -382,7 +383,30 @@
   const streamAudio = new Audio(); streamAudio.preload = 'none';
   let activeStreamUrl = '', staticOn = true, staticVolume = 0.35;
   let radioCtx = null, staticGain = null, bandpass = null, whistleOsc = null;
-  let tuningNoiseTimer = null, isTuningGap = false;
+  let isTuningGap = false, seekTimer = null, seekSeq = 0;
+
+  function savePrefs() {
+    const rootStyle = document.documentElement.style;
+    const glowColor = rootStyle.getPropertyValue('--glow-color').trim() || COLORS[0].hex;
+    const glowRgb = rootStyle.getPropertyValue('--glow-rgb').trim() || COLORS[0].rgb;
+    const glowIntensity = rootStyle.getPropertyValue('--glow-intensity').trim() || '0.72';
+    const btnScale = rootStyle.getPropertyValue('--btn-scale').trim() || '1';
+    try {
+      localStorage.setItem(PREFS_KEY, JSON.stringify({
+        era: state.era,
+        band: state.band,
+        glowMode: state.glowMode,
+        glowColor,
+        glowRgb,
+        glowIntensity,
+        btnScale,
+        volume: state.volume,
+        hiddenIds: state.hiddenIds,
+        staticOn,
+        staticVolume
+      }));
+    } catch (_) {}
+  }
 
   function sanitizeFavorites() {
     const validFm = new Set(STATIONS.FM.map(s => s.name));
@@ -450,13 +474,24 @@
     if (msg) setStreamNote._t = setTimeout(() => { el.textContent = 'Свайп влево / вправо — переключение станции'; }, 3600);
   }
 
+  function stopStreamImmediate() {
+    activeStreamUrl = '';
+    streamAudio.pause();
+    streamAudio.removeAttribute('src');
+    streamAudio.load();
+  }
+
   function syncStreamAudio() {
     const st = currentStation();
     streamAudio.volume = state.volume / 100;
-    if (!state.playing || isTuningGap || !st.url) { activeStreamUrl = ''; streamAudio.pause(); return; }
+    if (!state.playing || isTuningGap || !st || !st.url) { stopStreamImmediate(); return; }
     if (activeStreamUrl !== st.url) {
+      const seq = seekSeq;
       activeStreamUrl = st.url; streamAudio.src = st.url;
-      streamAudio.play().catch(err => { if (err && err.name !== 'AbortError') { activeStreamUrl = ''; setStreamNote('Поток недоступен — слышны помехи'); } });
+      streamAudio.play().catch(err => {
+        if (seq !== seekSeq) return;
+        if (err && err.name !== 'AbortError') { activeStreamUrl = ''; setStreamNote('Поток недоступен — слышны помехи'); updateStaticAudio(); }
+      });
     }
   }
   streamAudio.addEventListener('error', () => { if (!activeStreamUrl) return; activeStreamUrl = ''; setStreamNote('Ошибка потока — слышны помехи'); });
@@ -473,20 +508,31 @@
     staticGain.gain.setTargetAtTime(staticVolume * mult * Math.max(0.25, state.volume / 100), radioCtx.currentTime, 0.03);
   }
 
-  function triggerTuningStatic(ms = 340) {
-    if (!staticOn) return;
-    initStaticEngine();
-    if (radioCtx && radioCtx.state === 'suspended') radioCtx.resume().catch(() => {});
-    isTuningGap = true;
-    streamAudio.pause();
-    activeStreamUrl = '';
-    updateStaticAudio();
-    clearTimeout(tuningNoiseTimer);
-    tuningNoiseTimer = setTimeout(() => {
+  function startStationSeek(delta, durationMs = 650) {
+    const list = STATIONS[state.band];
+    if (!list || !list.length) return;
+    seekSeq += 1;
+    const seq = seekSeq;
+    state.stationIdx = (state.stationIdx + delta + list.length) % list.length;
+
+    if (staticOn) {
+      initStaticEngine();
+      if (radioCtx && radioCtx.state === 'suspended') radioCtx.resume().catch(() => {});
+    }
+    isTuningGap = state.playing && staticOn;
+    stopStreamImmediate();
+    updateStationUI();
+
+    const track = document.getElementById('scale-track');
+    if (track) track.style.transform = `translate3d(calc(-50% + ${(delta > 0 ? -1 : 1) * 14}%), 0, 0)`;
+    document.getElementById('station-title').textContent = 'Поиск станции…';
+
+    clearTimeout(seekTimer);
+    seekTimer = setTimeout(() => {
+      if (seq !== seekSeq) return;
       isTuningGap = false;
-      syncStreamAudio();
-      updateStaticAudio();
-    }, ms);
+      updateStationUI();
+    }, durationMs);
   }
 
   ['dots-top', 'dots-bottom'].forEach(id => { const el = document.getElementById(id); for (let i = 0; i < 44; i++) el.appendChild(document.createElement('span')); });
@@ -494,13 +540,7 @@
   for (let i = 0; i < 49; i++) { const d = document.createElement('div'); d.className = 'tick' + (i % 8 === 0 ? ' tall' : ''); ticksEl.appendChild(d); }
 
   function currentStation() { const list = STATIONS[state.band]; state.stationIdx = ((state.stationIdx % list.length) + list.length) % list.length; return list[state.stationIdx]; }
-  function stepStation(delta) {
-    const list = STATIONS[state.band];
-    if (!list.length) return;
-    state.stationIdx = (state.stationIdx + delta + list.length) % list.length;
-    updateStationUI();
-    if (state.playing) triggerTuningStatic(340);
-  }
+  function stepStation(delta) { startStationSeek(delta, 650); }
   function isFav(st) { return favorites.some(f => f.band === state.band && f.name === st.name); }
 
   function updateStationUI() {
@@ -508,6 +548,7 @@
     document.getElementById('freq-display').textContent = state.band === 'FM' ? Number(st.freq).toFixed(1) : String(Math.round(st.freq));
     const norm = list.length > 1 ? state.stationIdx / (list.length - 1) : 0.5;
     document.getElementById('scale-track').style.transform = `translate3d(calc(-50% + ${(0.5 - norm) * 44}%), 0, 0)`;
+    if (isTuningGap) { updateStaticAudio(); return; }
     document.getElementById('station-title').textContent = st.name;
     document.getElementById('live-pill').classList.toggle('on', state.playing);
     document.getElementById('live-text').textContent = state.playing ? 'прямой эфир' : 'остановлено';
@@ -545,7 +586,7 @@
       const hidden = state.hiddenIds.includes(b.id);
       const t = document.createElement('button'); t.type = 'button'; t.className = 'retro-btn setting-btn';
       t.innerHTML = `<span class="led-dot ${!hidden ? 'on' : ''}"></span><span>${b.label}</span>`;
-      t.addEventListener('click', () => { state.hiddenIds = hidden ? state.hiddenIds.filter(x => x !== b.id) : [...state.hiddenIds, b.id]; renderDeck(); });
+      t.addEventListener('click', () => { state.hiddenIds = hidden ? state.hiddenIds.filter(x => x !== b.id) : [...state.hiddenIds, b.id]; savePrefs(); renderDeck(); });
       box.appendChild(t);
     });
 
@@ -621,8 +662,8 @@
         state.band = f.band;
         const idx = STATIONS[state.band].findIndex(s => s.name === f.name);
         state.stationIdx = idx >= 0 ? idx : 0;
-        syncBandButtons(); updateStationUI();
-        if (state.playing) triggerTuningStatic(340);
+        syncBandButtons(); savePrefs(); updateStationUI();
+        if (state.playing) startStationSeek(0, 450);
         document.getElementById('favs-modal').classList.remove('open');
       });
       list.appendChild(btn);
@@ -672,43 +713,107 @@
   });
 
   const eraGrid = document.getElementById('era-grid');
-  ERAS.forEach(e => { const b = document.createElement('button'); b.type = 'button'; b.className = 'retro-btn era-card' + (state.era === e.id ? ' active' : ''); b.innerHTML = `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">${e.svg}</svg><span>${e.name}</span>`; b.addEventListener('click', () => { state.era = e.id; document.body.dataset.era = e.id; eraGrid.querySelectorAll('.era-card').forEach(x => x.classList.toggle('active', x === b)); }); eraGrid.appendChild(b); });
+  ERAS.forEach(e => {
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'retro-btn era-card' + (state.era === e.id ? ' active' : '');
+    b.dataset.era = e.id;
+    b.innerHTML = `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">${e.svg}</svg><span>${e.name}</span>`;
+    b.addEventListener('click', () => {
+      state.era = e.id; document.body.dataset.era = e.id;
+      eraGrid.querySelectorAll('.era-card').forEach(x => x.classList.toggle('active', x === b));
+      savePrefs();
+    });
+    eraGrid.appendChild(b);
+  });
 
   const swatchRow = document.getElementById('swatch-row');
-  COLORS.forEach((c, i) => { const sw = document.createElement('button'); sw.type = 'button'; sw.className = 'swatch' + (i === 0 ? ' active' : ''); sw.style.background = c.hex; sw.addEventListener('click', () => { document.documentElement.style.setProperty('--glow-color', c.hex); document.documentElement.style.setProperty('--glow-rgb', c.rgb); swatchRow.querySelectorAll('.swatch').forEach(x => x.classList.toggle('active', x === sw)); }); swatchRow.appendChild(sw); });
+  COLORS.forEach((c, i) => {
+    const sw = document.createElement('button'); sw.type = 'button'; sw.className = 'swatch' + (i === 0 ? ' active' : '');
+    sw.style.background = c.hex;
+    sw.addEventListener('click', () => {
+      document.documentElement.style.setProperty('--glow-color', c.hex);
+      document.documentElement.style.setProperty('--glow-rgb', c.rgb);
+      swatchRow.querySelectorAll('.swatch').forEach(x => x.classList.toggle('active', x === sw));
+      savePrefs();
+    });
+    swatchRow.appendChild(sw);
+  });
 
-  const setGlowMode = m => { state.glowMode = m; document.body.classList.remove('glow-normal', 'glow-aura', 'glow-rainbow'); document.body.classList.add(`glow-${m}`); ['normal', 'aura', 'rainbow'].forEach(x => document.getElementById(`mode-${x}`).querySelector('.led-dot').classList.toggle('on', x === m)); };
+  const setGlowMode = (m, persist = true) => {
+    state.glowMode = m;
+    document.body.classList.remove('glow-normal', 'glow-aura', 'glow-rainbow');
+    document.body.classList.add(`glow-${m}`);
+    ['normal', 'aura', 'rainbow'].forEach(x => document.getElementById(`mode-${x}`).querySelector('.led-dot').classList.toggle('on', x === m));
+    if (persist) savePrefs();
+  };
   document.getElementById('mode-normal').addEventListener('click', () => setGlowMode('normal'));
   document.getElementById('mode-aura').addEventListener('click', () => setGlowMode('aura'));
   document.getElementById('mode-rainbow').addEventListener('click', () => setGlowMode('rainbow'));
 
-  document.getElementById('toggle-static').addEventListener('click', () => { initStaticEngine(); if (radioCtx.state === 'suspended') radioCtx.resume(); staticOn = !staticOn; updateStaticAudio(); });
-  document.getElementById('static-vol-slider').addEventListener('input', e => { const v = Number(e.target.value); staticVolume = v / 100; document.getElementById('static-vol-val').textContent = `${v}%`; updateStaticAudio(); });
+  document.getElementById('toggle-static').addEventListener('click', () => { initStaticEngine(); if (radioCtx.state === 'suspended') radioCtx.resume(); staticOn = !staticOn; savePrefs(); updateStaticAudio(); });
+  document.getElementById('static-vol-slider').addEventListener('input', e => { const v = Number(e.target.value); staticVolume = v / 100; document.getElementById('static-vol-val').textContent = `${v}%`; savePrefs(); updateStaticAudio(); });
 
-  function setVolume(v) {
+  function setVolume(v, persist = true) {
     state.volume = Math.max(0, Math.min(100, Math.round(v)));
     document.querySelector('.knob').style.transform = `rotate(${-135 + (state.volume / 100) * 270}deg)`;
     document.getElementById('vol-label').textContent = `ГРОМКОСТЬ ${state.volume}%`;
     document.getElementById('vol-slider').value = state.volume; document.getElementById('vol-slider-val').textContent = `${state.volume}%`;
-    streamAudio.volume = state.volume / 100; if (previewAudio) previewAudio.volume = state.volume / 100; updateStaticAudio();
+    streamAudio.volume = state.volume / 100; if (previewAudio) previewAudio.volume = state.volume / 100;
+    if (persist) savePrefs();
+    updateStaticAudio();
   }
   const knob = document.getElementById('vol-knob'); let dragY = null, startVol = 70;
   knob.addEventListener('pointerdown', e => { dragY = e.clientY; startVol = state.volume; knob.setPointerCapture(e.pointerId); });
   knob.addEventListener('pointermove', e => { if (dragY === null) return; setVolume(startVol + (dragY - e.clientY) * 0.6); });
   knob.addEventListener('pointerup', () => { dragY = null; });
 
-  document.getElementById('glow-slider').addEventListener('input', e => { document.documentElement.style.setProperty('--glow-intensity', String(Number(e.target.value) / 100)); document.getElementById('glow-val').textContent = `${e.target.value}%`; });
-  document.getElementById('btn-scale-slider').addEventListener('input', e => { document.documentElement.style.setProperty('--btn-scale', String(Number(e.target.value) / 100)); document.getElementById('btn-scale-val').textContent = `${e.target.value}%`; });
+  document.getElementById('glow-slider').addEventListener('input', e => { document.documentElement.style.setProperty('--glow-intensity', String(Number(e.target.value) / 100)); document.getElementById('glow-val').textContent = `${e.target.value}%`; savePrefs(); });
+  document.getElementById('btn-scale-slider').addEventListener('input', e => { document.documentElement.style.setProperty('--btn-scale', String(Number(e.target.value) / 100)); document.getElementById('btn-scale-val').textContent = `${e.target.value}%`; savePrefs(); });
   document.getElementById('vol-slider').addEventListener('input', e => setVolume(Number(e.target.value)));
   document.getElementById('add-extra-btn').addEventListener('click', () => { state.tags.push({ id: `tag_${Date.now()}`, label: `Тег ${state.tags.length + 1}` }); saveTags(); renderDeck(); });
   document.getElementById('clear-tags-btn').addEventListener('click', () => { state.tags = []; saveTags(); renderDeck(); });
-  document.getElementById('btn-fm').addEventListener('click', () => { state.band = 'FM'; state.stationIdx = 0; syncBandButtons(); updateStationUI(); if (state.playing) triggerTuningStatic(340); });
-  document.getElementById('btn-am').addEventListener('click', () => { state.band = 'AM'; state.stationIdx = 0; syncBandButtons(); updateStationUI(); if (state.playing) triggerTuningStatic(340); });
+  document.getElementById('btn-fm').addEventListener('click', () => { state.band = 'FM'; state.stationIdx = 0; syncBandButtons(); savePrefs(); updateStationUI(); if (state.playing) startStationSeek(0, 450); });
+  document.getElementById('btn-am').addEventListener('click', () => { state.band = 'AM'; state.stationIdx = 0; syncBandButtons(); savePrefs(); updateStationUI(); if (state.playing) startStationSeek(0, 450); });
   document.getElementById('open-settings').addEventListener('click', () => document.getElementById('settings-modal').classList.add('open'));
   document.getElementById('close-settings').addEventListener('click', () => document.getElementById('settings-modal').classList.remove('open'));
   document.getElementById('open-favs').addEventListener('click', openFavsModal);
   document.getElementById('close-favs').addEventListener('click', () => document.getElementById('favs-modal').classList.remove('open'));
   document.getElementById('close-records').addEventListener('click', () => { stopPreviewAudio(); document.getElementById('records-modal').classList.remove('open'); });
+
+  function loadPrefs() {
+    try {
+      const raw = JSON.parse(localStorage.getItem(PREFS_KEY) || 'null');
+      if (!raw) return;
+      if (raw.era && ERAS.some(e => e.id === raw.era)) {
+        state.era = raw.era; document.body.dataset.era = raw.era;
+        eraGrid.querySelectorAll('.era-card').forEach(x => x.classList.toggle('active', x.dataset.era === raw.era));
+      }
+      if (raw.band === 'FM' || raw.band === 'AM') state.band = raw.band;
+      if (['normal', 'aura', 'rainbow'].includes(raw.glowMode)) setGlowMode(raw.glowMode, false);
+      if (raw.glowColor && raw.glowRgb) {
+        document.documentElement.style.setProperty('--glow-color', raw.glowColor);
+        document.documentElement.style.setProperty('--glow-rgb', raw.glowRgb);
+        swatchRow.querySelectorAll('.swatch').forEach((sw, i) => sw.classList.toggle('active', COLORS[i]?.hex.toLowerCase() === raw.glowColor.toLowerCase()));
+      }
+      if (raw.glowIntensity) {
+        document.documentElement.style.setProperty('--glow-intensity', String(raw.glowIntensity));
+        const pct = Math.round(Number(raw.glowIntensity) * 100);
+        document.getElementById('glow-slider').value = pct; document.getElementById('glow-val').textContent = `${pct}%`;
+      }
+      if (raw.btnScale) {
+        document.documentElement.style.setProperty('--btn-scale', String(raw.btnScale));
+        const pct = Math.round(Number(raw.btnScale) * 100);
+        document.getElementById('btn-scale-slider').value = pct; document.getElementById('btn-scale-val').textContent = `${pct}%`;
+      }
+      if (Array.isArray(raw.hiddenIds)) state.hiddenIds = raw.hiddenIds;
+      if (typeof raw.staticOn === 'boolean') staticOn = raw.staticOn;
+      if (typeof raw.staticVolume === 'number') {
+        staticVolume = Math.max(0, Math.min(1, raw.staticVolume));
+        const pct = Math.round(staticVolume * 100);
+        document.getElementById('static-vol-slider').value = pct; document.getElementById('static-vol-val').textContent = `${pct}%`;
+      }
+      if (typeof raw.volume === 'number') state.volume = Math.max(0, Math.min(100, raw.volume));
+    } catch (_) {}
+  }
 
   const MY = [['Маруся', 'Marusya'], ['Ретро FM', 'Retro FM'], ['Вести ФМ', 'Вести FM', 'Vesti FM'], ['Русское Радио', 'Russkoe Radio'], ['Дорожное', 'Dorognoe'], ['Новое Радио', 'Novoe Radio'], ['Европа Плюс', 'Europa Plus'], ['Рекорд', 'Radio Record'], ['Маяк', 'Mayak'], ['Монте', 'Monte Carlo'], ['Детское радио', 'Detskoe Radio', 'Детское'], ['Серебряный дождь', 'Silver Rain', 'Серебряный Дождь']];
   async function findStation(names) {
@@ -732,8 +837,13 @@
     }
   });
 
+  loadPrefs();
   sanitizeFavorites();
-  bindPressFeedback(); setVolume(70); syncBandButtons(); renderDeck(); updateStationUI();
+  bindPressFeedback();
+  setVolume(state.volume, false);
+  syncBandButtons();
+  renderDeck();
+  updateStationUI();
 })();
 </script>
 </body>
