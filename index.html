@@ -3,9 +3,9 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<meta name="theme-color" content="#ffffff">
+<meta name="theme-color" content="#3c3a38">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>Радио 90</title>
 <style>
   :root {
@@ -24,20 +24,9 @@
   * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
   html, body {
     min-height: 100dvh;
-    background: #ffffff;
+    background: #3c3a38;
     color: #f4f1ec;
     font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
-  }
-
-  /* Заливка белой полосы сверху (safe-area + статус-бар) */
-  .top-bar-fill {
-    position: fixed;
-    top: 0; left: 0; right: 0;
-    height: calc(env(safe-area-inset-top, 0px) + 12px);
-    background: #ffffff;
-    z-index: 100;
-    pointer-events: none;
-    box-shadow: 0 1px 0 rgba(0, 0, 0, 0.08);
   }
 
   body {
@@ -45,7 +34,6 @@
     justify-content: center;
     padding: calc(env(safe-area-inset-top, 0px) + 16px) 12px calc(env(safe-area-inset-bottom, 0px) + 16px);
     background:
-      linear-gradient(180deg, #ffffff 0 64px, transparent 64px),
       radial-gradient(circle at 50% 18%, rgba(var(--glow-rgb), calc(var(--glow-intensity) * 0.22)), transparent 60%),
       linear-gradient(180deg, #9a968e 0%, #75716a 100%);
   }
@@ -234,7 +222,6 @@
 </style>
 </head>
 <body data-era="90s" class="glow-aura">
-<div class="top-bar-fill" aria-hidden="true"></div>
 
 <div class="radio-shell">
   <div class="speaker-dots" id="dots-top"></div>
@@ -599,7 +586,6 @@
 
   function syncBandButtons() { const isFm = state.band === 'FM'; document.getElementById('btn-fm').querySelector('.led-dot').classList.toggle('on', isFm); document.getElementById('btn-am').querySelector('.led-dot').classList.toggle('on', !isFm); }
 
-  // Плавный свайп шкалы через rAF
   const dialCard = document.getElementById('dial-card'), scaleTrack = document.getElementById('scale-track');
   let swipeStartX = null, rafId = null, pendingDx = 0;
   dialCard.addEventListener('pointerdown', e => {
