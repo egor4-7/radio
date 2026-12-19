@@ -345,10 +345,12 @@
       { freq: 1400, name: 'DEF CON Radio', url: 'https://ice1.somafm.com/defcon-128-mp3' }
     ]
   };
+  let fmSyncedFromApi = false;
   try {
     const savedFM = JSON.parse(localStorage.getItem('radio90_fm') || 'null');
     if (Array.isArray(savedFM) && savedFM.length) {
       STATIONS.FM = savedFM.map(item => Array.isArray(item) ? { freq: Number(item[0]), name: String(item[1]), url: String(item[2] || '') } : item);
+      fmSyncedFromApi = true;
     }
   } catch (_) {}
 
@@ -372,7 +374,7 @@
   ];
 
   let state = { band: 'FM', stationIdx: 0, playing: false, recording: false, volume: 70, hiddenIds: [], tags: JSON.parse(localStorage.getItem('radio90_tags') || '[]'), era: '90s', glowMode: 'aura' };
-  let favorites = JSON.parse(localStorage.getItem('radio90_fav_list') || '[{"band":"FM","freq":91.0,"name":"Groove Salad","url":"https://ice1.somafm.com/groovesalad-128-mp3"}]');
+  let favorites = JSON.parse(localStorage.getItem('radio90_fav_list') || '[]');
   let records = JSON.parse(localStorage.getItem('radio90_records_meta') || '[]');
   let selectedRecIds = new Set(), recChunks = [], recStartedAt = 0, streamAbort = null;
   let previewAudio = null, playingRecId = null, recDbPromise = null;
@@ -380,6 +382,20 @@
   const streamAudio = new Audio(); streamAudio.preload = 'none';
   let activeStreamUrl = '', staticOn = true, staticVolume = 0.35;
   let radioCtx = null, staticGain = null, bandpass = null, whistleOsc = null;
+  let tuningNoiseTimer = null, isTuningGap = false;
+
+  function sanitizeFavorites() {
+    const validFm = new Set(STATIONS.FM.map(s => s.name));
+    const validAm = new Set(STATIONS.AM.map(s => s.name));
+    favorites = favorites.filter(f => {
+      if (!f || !f.name) return false;
+      if (f.name === 'Groove Salad' && fmSyncedFromApi && !validFm.has('Groove Salad')) return false;
+      if (f.band === 'FM' && fmSyncedFromApi && validFm.size) return validFm.has(f.name);
+      if (f.band === 'AM' && validAm.size) return validAm.has(f.name) || Boolean(f.url);
+      return Boolean(f.url);
+    });
+    localStorage.setItem('radio90_fav_list', JSON.stringify(favorites));
+  }
 
   function openRecDb() {
     if (recDbPromise) return recDbPromise;
@@ -437,7 +453,7 @@
   function syncStreamAudio() {
     const st = currentStation();
     streamAudio.volume = state.volume / 100;
-    if (!state.playing || !st.url) { activeStreamUrl = ''; streamAudio.pause(); return; }
+    if (!state.playing || isTuningGap || !st.url) { activeStreamUrl = ''; streamAudio.pause(); return; }
     if (activeStreamUrl !== st.url) {
       activeStreamUrl = st.url; streamAudio.src = st.url;
       streamAudio.play().catch(err => { if (err && err.name !== 'AbortError') { activeStreamUrl = ''; setStreamNote('Поток недоступен — слышны помехи'); } });
@@ -452,9 +468,25 @@
     slider.disabled = !staticOn; wrap.style.opacity = staticOn ? '1' : '0.45';
     document.getElementById('static-status').textContent = staticOn ? 'Активны при переключении' : 'Отключены';
     if (!radioCtx || !staticGain) return;
-    if (!state.playing || !staticOn) { staticGain.gain.setTargetAtTime(0, radioCtx.currentTime, 0.04); return; }
-    const mult = (currentStation().url && activeStreamUrl) ? 0.14 : 0.42;
-    staticGain.gain.setTargetAtTime(staticVolume * mult * (state.volume / 100), radioCtx.currentTime, 0.05);
+    if (!staticOn || (!state.playing && !isTuningGap)) { staticGain.gain.setTargetAtTime(0, radioCtx.currentTime, 0.03); return; }
+    const mult = isTuningGap ? 0.95 : ((currentStation().url && activeStreamUrl) ? 0.18 : 0.55);
+    staticGain.gain.setTargetAtTime(staticVolume * mult * Math.max(0.25, state.volume / 100), radioCtx.currentTime, 0.03);
+  }
+
+  function triggerTuningStatic(ms = 340) {
+    if (!staticOn) return;
+    initStaticEngine();
+    if (radioCtx && radioCtx.state === 'suspended') radioCtx.resume().catch(() => {});
+    isTuningGap = true;
+    streamAudio.pause();
+    activeStreamUrl = '';
+    updateStaticAudio();
+    clearTimeout(tuningNoiseTimer);
+    tuningNoiseTimer = setTimeout(() => {
+      isTuningGap = false;
+      syncStreamAudio();
+      updateStaticAudio();
+    }, ms);
   }
 
   ['dots-top', 'dots-bottom'].forEach(id => { const el = document.getElementById(id); for (let i = 0; i < 44; i++) el.appendChild(document.createElement('span')); });
@@ -462,7 +494,13 @@
   for (let i = 0; i < 49; i++) { const d = document.createElement('div'); d.className = 'tick' + (i % 8 === 0 ? ' tall' : ''); ticksEl.appendChild(d); }
 
   function currentStation() { const list = STATIONS[state.band]; state.stationIdx = ((state.stationIdx % list.length) + list.length) % list.length; return list[state.stationIdx]; }
-  function stepStation(delta) { const list = STATIONS[state.band]; state.stationIdx = (state.stationIdx + delta + list.length) % list.length; updateStationUI(); }
+  function stepStation(delta) {
+    const list = STATIONS[state.band];
+    if (!list.length) return;
+    state.stationIdx = (state.stationIdx + delta + list.length) % list.length;
+    updateStationUI();
+    if (state.playing) triggerTuningStatic(340);
+  }
   function isFav(st) { return favorites.some(f => f.band === state.band && f.name === st.name); }
 
   function updateStationUI() {
@@ -493,7 +531,7 @@
       btn.innerHTML = b.isRec ? '<span class="rec-dot"></span><span>Запись</span>' : `<span>${b.glyph}</span><span>${b.label}</span>`;
       btn.addEventListener('click', () => {
         if (b.id === 'play') { stopPreviewAudio(); initStaticEngine(); if (radioCtx.state === 'suspended') radioCtx.resume(); state.playing = true; updateStationUI(); }
-        else if (b.id === 'stop' || b.id === 'pause') { if (state.recording && streamAbort) streamAbort.abort(); stopPreviewAudio(); state.playing = false; updateStationUI(); }
+        else if (b.id === 'stop' || b.id === 'pause') { if (state.recording && streamAbort) streamAbort.abort(); stopPreviewAudio(); isTuningGap = false; state.playing = false; updateStationUI(); }
         else if (b.id === 'prev') stepStation(-1);
         else if (b.id === 'next') stepStation(1);
         else if (b.id === 'rec') toggleRecording();
@@ -574,11 +612,19 @@
   document.getElementById('clear-all-recs').addEventListener('click', async () => { if (!records.length) return; stopPreviewAudio(); await deleteAudioBlobs(records.map(r => r.id)); records = []; selectedRecIds.clear(); persistRecordsMeta(); openRecordsModal(); });
 
   function openFavsModal() {
+    sanitizeFavorites();
     const list = document.getElementById('favs-list'); list.innerHTML = favorites.length ? '' : '<div class="rec-meta">Список избранного пуст.</div>';
     favorites.forEach(f => {
       const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'retro-btn era-card';
       btn.innerHTML = `<svg width="18" height="18" viewBox="0 0 24 24"><path fill="#e53935" d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg><span>${f.band} ${f.freq} — ${f.name}</span>`;
-      btn.addEventListener('click', () => { state.band = f.band; const idx = STATIONS[state.band].findIndex(s => s.name === f.name); state.stationIdx = idx >= 0 ? idx : 0; syncBandButtons(); updateStationUI(); document.getElementById('favs-modal').classList.remove('open'); });
+      btn.addEventListener('click', () => {
+        state.band = f.band;
+        const idx = STATIONS[state.band].findIndex(s => s.name === f.name);
+        state.stationIdx = idx >= 0 ? idx : 0;
+        syncBandButtons(); updateStationUI();
+        if (state.playing) triggerTuningStatic(340);
+        document.getElementById('favs-modal').classList.remove('open');
+      });
       list.appendChild(btn);
     });
     bindPressFeedback(list); document.getElementById('favs-modal').classList.add('open');
@@ -592,10 +638,14 @@
     if (e.target.closest('button')) return;
     swipeStartX = e.clientX; pendingDx = 0; scaleTrack.classList.add('dragging');
     dialCard.setPointerCapture(e.pointerId);
+    if (state.playing && staticOn) { initStaticEngine(); if (radioCtx.state === 'suspended') radioCtx.resume().catch(() => {}); }
   });
   dialCard.addEventListener('pointermove', e => {
     if (swipeStartX === null) return;
     pendingDx = Math.max(-120, Math.min(120, e.clientX - swipeStartX));
+    if (state.playing && staticOn && radioCtx && staticGain) {
+      staticGain.gain.setTargetAtTime(staticVolume * 0.65 * Math.max(0.25, state.volume / 100), radioCtx.currentTime, 0.03);
+    }
     if (!rafId) {
       rafId = requestAnimationFrame(() => {
         const list = STATIONS[state.band];
@@ -610,7 +660,7 @@
     const dx = pendingDx; swipeStartX = null; pendingDx = 0;
     scaleTrack.classList.remove('dragging');
     if (Math.abs(dx) > 36) stepStation(dx < 0 ? 1 : -1);
-    else updateStationUI();
+    else { updateStationUI(); updateStaticAudio(); }
   };
   dialCard.addEventListener('pointerup', finishSwipe);
   dialCard.addEventListener('pointercancel', finishSwipe);
@@ -652,8 +702,8 @@
   document.getElementById('vol-slider').addEventListener('input', e => setVolume(Number(e.target.value)));
   document.getElementById('add-extra-btn').addEventListener('click', () => { state.tags.push({ id: `tag_${Date.now()}`, label: `Тег ${state.tags.length + 1}` }); saveTags(); renderDeck(); });
   document.getElementById('clear-tags-btn').addEventListener('click', () => { state.tags = []; saveTags(); renderDeck(); });
-  document.getElementById('btn-fm').addEventListener('click', () => { state.band = 'FM'; state.stationIdx = 0; syncBandButtons(); updateStationUI(); });
-  document.getElementById('btn-am').addEventListener('click', () => { state.band = 'AM'; state.stationIdx = 0; syncBandButtons(); updateStationUI(); });
+  document.getElementById('btn-fm').addEventListener('click', () => { state.band = 'FM'; state.stationIdx = 0; syncBandButtons(); updateStationUI(); if (state.playing) triggerTuningStatic(340); });
+  document.getElementById('btn-am').addEventListener('click', () => { state.band = 'AM'; state.stationIdx = 0; syncBandButtons(); updateStationUI(); if (state.playing) triggerTuningStatic(340); });
   document.getElementById('open-settings').addEventListener('click', () => document.getElementById('settings-modal').classList.add('open'));
   document.getElementById('close-settings').addEventListener('click', () => document.getElementById('settings-modal').classList.remove('open'));
   document.getElementById('open-favs').addEventListener('click', openFavsModal);
@@ -675,12 +725,14 @@
   Promise.allSettled(MY.map(findStation)).then(res => {
     const found = res.filter(r => r.status === 'fulfilled' && r.value).map((r, i) => ({ freq: +(89 + i * 1.6).toFixed(1), name: r.value.name, url: r.value.url }));
     if (found.length) {
-      STATIONS.FM = found; state.stationIdx = 0;
+      STATIONS.FM = found; state.stationIdx = 0; fmSyncedFromApi = true;
       try { localStorage.setItem('radio90_fm', JSON.stringify(found)); } catch (_) {}
+      sanitizeFavorites();
       if (!state.playing && state.band === 'FM') updateStationUI();
     }
   });
 
+  sanitizeFavorites();
   bindPressFeedback(); setVolume(70); syncBandButtons(); renderDeck(); updateStationUI();
 })();
 </script>
