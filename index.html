@@ -3,7 +3,9 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<meta name="theme-color" content="#1e1c1b">
+<meta name="theme-color" content="#ffffff">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <title>Радио 90</title>
 <style>
   :root {
@@ -20,19 +22,36 @@
   }
 
   * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
-  body {
+  html, body {
     min-height: 100dvh;
-    background:
-      radial-gradient(circle at 50% 18%, rgba(var(--glow-rgb), calc(var(--glow-intensity) * 0.25)), transparent 60%),
-      repeating-linear-gradient(90deg, rgba(255,255,255,0.025) 0 2px, transparent 2px 6px),
-      linear-gradient(180deg, #9a968e 0%, #75716a 100%);
+    background: #ffffff;
     color: #f4f1ec;
     font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
-    display: flex; justify-content: center; padding: 12px;
+  }
+
+  /* Заливка белой полосы сверху (safe-area + статус-бар) */
+  .top-bar-fill {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    height: calc(env(safe-area-inset-top, 0px) + 12px);
+    background: #ffffff;
+    z-index: 100;
+    pointer-events: none;
+    box-shadow: 0 1px 0 rgba(0, 0, 0, 0.08);
+  }
+
+  body {
+    display: flex;
+    justify-content: center;
+    padding: calc(env(safe-area-inset-top, 0px) + 16px) 12px calc(env(safe-area-inset-bottom, 0px) + 16px);
+    background:
+      linear-gradient(180deg, #ffffff 0 64px, transparent 64px),
+      radial-gradient(circle at 50% 18%, rgba(var(--glow-rgb), calc(var(--glow-intensity) * 0.22)), transparent 60%),
+      linear-gradient(180deg, #9a968e 0%, #75716a 100%);
   }
   body.glow-normal { --glow-intensity: 0.14; }
   body.glow-rainbow .needle,
-  body.glow-rainbow .dial-glow { animation: rainbowShift 6s linear infinite; }
+  body.glow-rainbow .dial-glow { animation: rainbowShift 8s linear infinite; }
   @keyframes rainbowShift { 0% { filter: hue-rotate(0deg); } 100% { filter: hue-rotate(360deg); } }
 
   body[data-era="90s"] { --panel-bg: #3f3d3b; --panel-shade: #22201e; --lcd-bg: #26222e; }
@@ -50,8 +69,7 @@
     padding: 14px;
     display: flex; flex-direction: column; gap: 14px;
     box-shadow:
-      0 28px 60px rgba(0,0,0,0.52),
-      0 8px 18px rgba(0,0,0,0.32),
+      0 24px 48px rgba(0,0,0,0.45),
       inset 0 1.5px 1px rgba(255,255,255,0.26),
       inset 0 -4px 10px rgba(0,0,0,0.52);
   }
@@ -65,33 +83,34 @@
 
   .dial-card {
     position: relative;
-    background:
-      linear-gradient(180deg, rgba(255,255,255,0.16) 0%, rgba(255,255,255,0.02) 24%, transparent 50%),
-      linear-gradient(180deg, #3c3747 0%, var(--lcd-bg) 100%);
+    background: linear-gradient(180deg, #3c3747 0%, var(--lcd-bg) 100%);
     border-radius: 22px;
     padding: 18px 16px 14px;
     border: 1px solid rgba(255,255,255,0.18);
-    box-shadow: inset 0 6px 18px rgba(0,0,0,0.62), 0 2px 0 rgba(255,255,255,0.08);
+    box-shadow: inset 0 6px 18px rgba(0,0,0,0.62);
     overflow: hidden;
-    touch-action: pan-y;
+    touch-action: none;
     cursor: grab;
+    user-select: none;
+    -webkit-user-select: none;
   }
   .dial-card:active { cursor: grabbing; }
   .dial-glow {
     position: absolute; inset: -24px; pointer-events: none;
-    background: radial-gradient(circle at 50% 52%, rgba(var(--glow-rgb), calc(var(--glow-intensity) * 0.46)), transparent 68%);
+    background: radial-gradient(circle at 50% 52%, rgba(var(--glow-rgb), calc(var(--glow-intensity) * 0.42)), transparent 68%);
   }
   .freq-display {
     position: relative; text-align: center; font-size: 54px; font-weight: 500;
     letter-spacing: -0.02em; font-variant-numeric: tabular-nums; margin-bottom: 10px;
-    text-shadow: 0 0 calc(18px * var(--glow-intensity)) rgba(var(--glow-rgb), 0.45);
   }
   .scale-box { position: relative; height: 54px; margin-bottom: 6px; overflow: hidden; }
   .scale-track {
     position: relative; width: 220%; height: 100%; left: 50%;
-    transform: translateX(-50%);
-    transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+    transform: translate3d(-50%, 0, 0);
+    will-change: transform;
+    transition: transform 0.2s cubic-bezier(0.2, 0.85, 0.3, 1);
   }
+  .scale-track.dragging { transition: none; }
   .scale-ticks { position: absolute; inset: 8px 0 0; display: flex; justify-content: space-between; padding: 0 8%; }
   .tick { width: 2px; height: 15px; background: rgba(255,255,255,0.28); border-radius: 1px; }
   .tick.tall { height: 34px; background: rgba(255,255,255,0.78); }
@@ -112,9 +131,8 @@
 
   .station-bar {
     position: relative; margin-top: 10px;
-    background: rgba(15, 13, 18, 0.52); border: 1px solid rgba(255,255,255,0.1); border-radius: 14px;
+    background: rgba(15, 13, 18, 0.56); border: 1px solid rgba(255,255,255,0.1); border-radius: 14px;
     padding: 10px 12px; display: flex; align-items: center; justify-content: space-between; gap: 8px;
-    box-shadow: inset 0 2px 6px rgba(0,0,0,0.45);
   }
   .station-left { display: flex; align-items: center; gap: 8px; min-width: 0; flex-wrap: wrap; }
   .station-title { font-size: 15px; font-weight: 700; white-space: nowrap; }
@@ -135,86 +153,47 @@
     width: 36px; height: 36px; border-radius: 11px; border: 1px solid rgba(255,255,255,0.2);
     background: linear-gradient(180deg, rgba(255,255,255,0.12), rgba(0,0,0,0.25));
     display: grid; place-items: center; cursor: pointer; flex-shrink: 0;
-    box-shadow: 0 4px 8px rgba(0,0,0,0.35), inset 0 1px 0 rgba(255,255,255,0.18);
-    transition: transform 0.09s ease, box-shadow 0.09s ease;
+    transition: transform 0.08s ease;
   }
-  .heart-btn.is-pressed { transform: translateY(3px) scale(0.93); box-shadow: 0 1px 3px rgba(0,0,0,0.5); }
-  .heart-btn svg { width: 18px; height: 18px; fill: #7f7d7a; transition: fill 0.18s ease, transform 0.18s ease; }
-  .heart-btn.active svg { fill: #e53935; transform: scale(1.08); }
+  .heart-btn.is-pressed { transform: translate3d(0, 3px, 0) scale(0.93); }
+  .heart-btn svg { width: 18px; height: 18px; fill: #7f7d7a; transition: fill 0.15s ease; }
+  .heart-btn.active svg { fill: #e53935; }
 
   .retro-btn {
     border: 1px solid rgba(255,255,255,0.62);
     background: linear-gradient(180deg, #fcfaf6 0%, #e5e0d6 68%, #cbc5ba 100%);
     color: #1f1c19; cursor: pointer;
-    box-shadow:
-      0 7px 14px rgba(0,0,0,0.4),
-      0 3px 0 #7f7970,
-      inset 0 1.5px 0 rgba(255,255,255,0.96);
-    transition: transform 0.08s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.08s ease, filter 0.08s ease;
+    box-shadow: 0 6px 12px rgba(0,0,0,0.36), 0 3px 0 #7f7970, inset 0 1.5px 0 rgba(255,255,255,0.96);
+    transition: transform 0.08s ease, box-shadow 0.08s ease, filter 0.08s ease;
   }
   .retro-btn.is-pressed {
-    transform: translateY(4px) scale(0.975);
+    transform: translate3d(0, 4px, 0) scale(0.975);
     filter: brightness(0.93);
-    box-shadow:
-      0 1px 3px rgba(0,0,0,0.55),
-      0 0 0 #7f7970,
-      inset 0 4px 10px rgba(0,0,0,0.28);
+    box-shadow: 0 1px 3px rgba(0,0,0,0.55), 0 0 0 #7f7970, inset 0 4px 10px rgba(0,0,0,0.28);
   }
 
   .controls-row { display: grid; grid-template-columns: auto auto 1fr; align-items: center; gap: 10px; padding: 2px 2px; }
   .left-stack { display: flex; flex-direction: column; gap: 8px; }
-  .icon-tile {
-    width: 92px; height: 48px; border-radius: 14px;
-    display: flex; align-items: center; justify-content: center; gap: 6px; font-size: 12px; font-weight: 800;
-  }
+  .icon-tile { width: 92px; height: 48px; border-radius: 14px; display: flex; align-items: center; justify-content: center; gap: 6px; font-size: 12px; font-weight: 800; }
   .icon-tile svg { width: 18px; height: 18px; flex-shrink: 0; }
   .band-stack { display: flex; flex-direction: column; gap: 8px; }
-  .band-btn {
-    width: 66px; height: 52px; border-radius: 14px; font-weight: 800; font-size: 15px;
-    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
-  }
-  .led-dot {
-    width: 10px; height: 10px; border-radius: 50%;
-    background: radial-gradient(circle at 35% 30%, #d8d4cc, #8d8981);
-    box-shadow: inset 0 1px 2px rgba(0,0,0,0.35);
-    transition: 0.16s ease;
-  }
-  .led-dot.on {
-    background: radial-gradient(circle at 35% 30%, #fff, var(--glow-color));
-    box-shadow: 0 0 10px var(--glow-color), 0 0 16px rgba(var(--glow-rgb), 0.7);
-  }
+  .band-btn { width: 66px; height: 52px; border-radius: 14px; font-weight: 800; font-size: 15px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; }
+  .led-dot { width: 10px; height: 10px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #d8d4cc, #8d8981); }
+  .led-dot.on { background: radial-gradient(circle at 35% 30%, #fff, var(--glow-color)); box-shadow: 0 0 10px var(--glow-color); }
 
   .knob-wrap { display: flex; flex-direction: column; align-items: center; gap: 6px; }
   .knob {
     position: relative; width: 126px; height: 126px; border-radius: 50%;
-    background:
-      conic-gradient(from 0deg, rgba(255,255,255,0.32), rgba(0,0,0,0.38), rgba(255,255,255,0.22)),
-      radial-gradient(circle at 35% 30%, #ffffff, #b9b5ae 70%, #827e77);
-    border: 6px solid #4d4b48;
-    box-shadow: 0 14px 26px rgba(0,0,0,0.46), inset 0 0 0 6px #d6d2ca;
-    cursor: ns-resize; touch-action: none;
+    background: conic-gradient(from 0deg, rgba(255,255,255,0.32), rgba(0,0,0,0.38), rgba(255,255,255,0.22)), radial-gradient(circle at 35% 30%, #ffffff, #b9b5ae 70%, #827e77);
+    border: 6px solid #4d4b48; box-shadow: 0 12px 22px rgba(0,0,0,0.42), inset 0 0 0 6px #d6d2ca;
+    cursor: ns-resize; touch-action: none; will-change: transform;
   }
   .knob-marker { position: absolute; top: 13px; left: 50%; width: 7px; height: 22px; transform: translateX(-50%); border-radius: 999px; background: var(--glow-color); }
   .knob-label { font-size: 11px; font-weight: 800; letter-spacing: 0.08em; color: #f4f1ec; }
 
-  .deck-panel {
-    background: rgba(18, 16, 22, 0.82);
-    border: 1px solid rgba(255,255,255,0.09);
-    box-shadow: inset 0 4px 14px rgba(0,0,0,0.58);
-    border-radius: 22px; padding: 12px;
-  }
-  .deck-grid {
-    display: grid;
-    grid-template-columns: repeat(var(--deck-cols, 3), minmax(0, 1fr));
-    gap: calc(8px * var(--deck-density, 1));
-  }
-  .deck-btn {
-    min-height: calc(64px * var(--btn-scale) * var(--deck-density, 1));
-    border-radius: 16px;
-    font-size: calc(13px * var(--deck-density, 1)); font-weight: 700;
-    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
-    padding: 6px; min-width: 0;
-  }
+  .deck-panel { background: rgba(18, 16, 22, 0.82); border: 1px solid rgba(255,255,255,0.09); border-radius: 22px; padding: 12px; }
+  .deck-grid { display: grid; grid-template-columns: repeat(var(--deck-cols, 3), minmax(0, 1fr)); gap: calc(8px * var(--deck-density, 1)); }
+  .deck-btn { min-height: calc(64px * var(--btn-scale) * var(--deck-density, 1)); border-radius: 16px; font-size: calc(13px * var(--deck-density, 1)); font-weight: 700; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; padding: 6px; min-width: 0; }
   .deck-btn span:last-child { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
   .deck-btn.span-full { grid-column: 1 / -1; }
   .deck-btn.hidden-btn { display: none; }
@@ -222,34 +201,13 @@
   .deck-btn.recording .rec-dot { animation: pulse 0.9s infinite alternate; }
   @keyframes pulse { from { transform: scale(1); } to { transform: scale(1.3); } }
 
-  .retro-range {
-    -webkit-appearance: none; appearance: none; width: 100%; height: 14px;
-    border-radius: 999px;
-    background:
-      repeating-linear-gradient(90deg, rgba(255,255,255,0.08) 0 2px, transparent 2px 10px),
-      linear-gradient(180deg, #121014 0%, #2a262c 100%);
-    border: 1px solid rgba(255,255,255,0.22);
-    box-shadow: inset 0 3px 6px rgba(0,0,0,0.75), 0 1px 0 rgba(255,255,255,0.12);
-    outline: none; cursor: pointer;
-  }
-  .retro-range::-webkit-slider-thumb {
-    -webkit-appearance: none; appearance: none;
-    width: 28px; height: 22px; border-radius: 7px;
-    background: linear-gradient(180deg, #fcfaf6 0%, #d4cec3 100%);
-    border: 1px solid rgba(255,255,255,0.75);
-    box-shadow: 0 3px 7px rgba(0,0,0,0.55), inset 0 1px 0 #fff;
-  }
+  .retro-range { -webkit-appearance: none; appearance: none; width: 100%; height: 14px; border-radius: 999px; background: linear-gradient(180deg, #121014 0%, #2a262c 100%); border: 1px solid rgba(255,255,255,0.22); outline: none; cursor: pointer; }
+  .retro-range::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: 28px; height: 22px; border-radius: 7px; background: linear-gradient(180deg, #fcfaf6 0%, #d4cec3 100%); border: 1px solid rgba(255,255,255,0.75); }
   .retro-range:disabled { opacity: 0.4; cursor: not-allowed; }
 
-  .modal { position: fixed; inset: 0; background: rgba(0,0,0,0.72); display: none; align-items: flex-end; justify-content: center; padding: 12px; z-index: 50; }
+  .modal { position: fixed; inset: 0; background: rgba(0,0,0,0.72); display: none; align-items: flex-end; justify-content: center; padding: 12px; z-index: 120; }
   .modal.open { display: flex; }
-  .sheet {
-    width: 100%; max-width: 460px; max-height: 85dvh; overflow-y: auto;
-    background: linear-gradient(180deg, #2b2623 0%, #1d1917 100%);
-    border: 1px solid var(--panel-border); border-radius: 24px;
-    padding: 16px; display: flex; flex-direction: column; gap: 14px; color: #f4f1ec;
-    box-shadow: 0 24px 54px rgba(0,0,0,0.6), inset 0 1px 0 rgba(255,255,255,0.14);
-  }
+  .sheet { width: 100%; max-width: 460px; max-height: 85dvh; overflow-y: auto; background: linear-gradient(180deg, #2b2623 0%, #1d1917 100%); border: 1px solid var(--panel-border); border-radius: 24px; padding: 16px; display: flex; flex-direction: column; gap: 14px; color: #f4f1ec; }
   .sheet-head { display: flex; justify-content: space-between; align-items: center; }
   .close-btn { border: none; background: rgba(255,255,255,0.14); color: #fff; width: 32px; height: 32px; border-radius: 50%; cursor: pointer; font-weight: 800; }
   .sec { font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); margin-bottom: 6px; }
@@ -257,20 +215,12 @@
   .era-card { border-radius: 14px; padding: 10px; display: flex; align-items: center; gap: 10px; text-align: left; font-weight: 700; font-size: 13px; }
   .era-card.active { outline: 2px solid var(--glow-color); }
   .swatch-row { display: flex; gap: 8px; flex-wrap: wrap; }
-  .swatch { width: 30px; height: 30px; border-radius: 50%; border: 2px solid rgba(255,255,255,0.35); cursor: pointer; box-shadow: 0 3px 8px rgba(0,0,0,0.4); }
+  .swatch { width: 30px; height: 30px; border-radius: 50%; border: 2px solid rgba(255,255,255,0.35); cursor: pointer; }
   .swatch.active { border-color: #fff; transform: scale(1.12); }
-
-  .setting-btn {
-    border-radius: 12px; padding: 9px 10px; font-size: 12px; font-weight: 800;
-    display: inline-flex; align-items: center; justify-content: center; gap: 7px;
-  }
+  .setting-btn { border-radius: 12px; padding: 9px 10px; font-size: 12px; font-weight: 800; display: inline-flex; align-items: center; justify-content: center; gap: 7px; }
   .setting-btn .led-dot { width: 8px; height: 8px; flex-shrink: 0; }
   .btn-toggle-list { display: grid; grid-template-columns: repeat(2, 1fr); gap: 7px; }
-  .tag-row {
-    display: flex; align-items: center; justify-content: space-between; gap: 6px;
-    padding: 7px 9px; border: 1px solid var(--panel-border); border-radius: 12px;
-    background: rgba(0,0,0,0.28); margin-bottom: 6px;
-  }
+  .tag-row { display: flex; align-items: center; justify-content: space-between; gap: 6px; padding: 7px 9px; border: 1px solid var(--panel-border); border-radius: 12px; background: rgba(0,0,0,0.28); margin-bottom: 6px; }
   .rec-toolbar { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; justify-content: space-between; }
   .rec-item { border: 1px solid var(--panel-border); border-radius: 14px; padding: 10px; background: rgba(255,255,255,0.05); display: flex; flex-direction: column; gap: 8px; }
   .rec-top { display: flex; align-items: center; gap: 8px; }
@@ -284,6 +234,7 @@
 </style>
 </head>
 <body data-era="90s" class="glow-aura">
+<div class="top-bar-fill" aria-hidden="true"></div>
 
 <div class="radio-shell">
   <div class="speaker-dots" id="dots-top"></div>
@@ -302,10 +253,7 @@
     <div class="station-bar">
       <div class="station-left">
         <span class="station-title" id="station-title">Groove Salad</span>
-        <span class="live-pill" id="live-pill">
-          <span class="live-anim"></span>
-          <span id="live-text">остановлено</span>
-        </span>
+        <span class="live-pill" id="live-pill"><span class="live-anim"></span><span id="live-text">остановлено</span></span>
       </div>
       <button type="button" class="heart-btn" id="heart-btn" title="Избранное" aria-label="Избранное">
         <svg viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
@@ -316,9 +264,7 @@
   <section class="controls-row">
     <div class="left-stack">
       <button type="button" class="retro-btn icon-tile" id="open-settings" title="Настройки">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-          <circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
-        </svg>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
         <span>Настр.</span>
       </button>
       <button type="button" class="retro-btn icon-tile" id="open-favs" title="Избранное">
@@ -333,33 +279,20 @@
     </div>
 
     <div class="knob-wrap">
-      <div class="knob" id="vol-knob" aria-label="Громкость">
-        <div class="knob-marker"></div>
-      </div>
+      <div class="knob" id="vol-knob" aria-label="Громкость"><div class="knob-marker"></div></div>
       <div class="knob-label" id="vol-label">ГРОМКОСТЬ 70%</div>
     </div>
   </section>
 
-  <section class="deck-panel">
-    <div class="deck-grid" id="deck-grid"></div>
-  </section>
-
+  <section class="deck-panel"><div class="deck-grid" id="deck-grid"></div></section>
   <div class="speaker-dots" id="dots-bottom"></div>
 </div>
 
 <!-- Настройки -->
 <div class="modal" id="settings-modal">
   <div class="sheet">
-    <div class="sheet-head">
-      <h3>Настройки радио</h3>
-      <button type="button" class="close-btn" id="close-settings">X</button>
-    </div>
-
-    <div>
-      <div class="sec">Оформление приёмников разных эпох</div>
-      <div class="era-grid" id="era-grid"></div>
-    </div>
-
+    <div class="sheet-head"><h3>Настройки радио</h3><button type="button" class="close-btn" id="close-settings">X</button></div>
+    <div><div class="sec">Оформление приёмников разных эпох</div><div class="era-grid" id="era-grid"></div></div>
     <div>
       <div class="sec">Подсветка</div>
       <div style="display:flex; gap:6px; margin-bottom:8px;">
@@ -371,7 +304,6 @@
       <label class="rec-meta" style="display:block; margin-top:8px;">Яркость подсветки: <span id="glow-val">72%</span></label>
       <input type="range" class="retro-range" id="glow-slider" min="10" max="100" value="72">
     </div>
-
     <div>
       <div class="sec">Помехи эфира</div>
       <div style="display:flex; gap:8px; align-items:center; margin-bottom:8px;">
@@ -383,7 +315,6 @@
         <input type="range" class="retro-range" id="static-vol-slider" min="0" max="100" value="35">
       </div>
     </div>
-
     <div>
       <div class="sec">Размер кнопок и громкость</div>
       <label class="rec-meta">Размер кнопок: <span id="btn-scale-val">100%</span></label>
@@ -391,7 +322,6 @@
       <label class="rec-meta">Громкость: <span id="vol-slider-val">70%</span></label>
       <input type="range" class="retro-range" id="vol-slider" min="0" max="100" value="70">
     </div>
-
     <div>
       <div class="sec">7 нижних кнопок: скрыть / добавить теги</div>
       <div class="btn-toggle-list" id="btn-visibility-list" style="margin-bottom:8px;"></div>
@@ -401,53 +331,17 @@
       </div>
       <div id="custom-tags-list"></div>
     </div>
-
     <div class="faq">
       <div class="sec">Ответы на вопросы</div>
-      <details open>
-        <summary>Как переключать станции?</summary>
-        <p>Свайпайте влево или вправо по шкале — стрелка остаётся по центру, а шкала движется под неё.</p>
-      </details>
-      <details>
-        <summary>Есть ли лимит по записи?</summary>
-        <p>Жёсткого таймера на 60 секунд нет: запись идёт до нажатия «Стоп», но ограничена памятью устройства и квотой IndexedDB.</p>
-      </details>
+      <details open><summary>Почему прокрутка стала плавнее?</summary><p>Свайп шкалы переведён на GPU-трансформацию без лишних перерисовок и фоновых лагов.</p></details>
+      <details><summary>Есть ли лимит по записи?</summary><p>Жёсткого таймера на 60 секунд нет: запись идёт до нажатия «Стоп», но ограничена памятью устройства и квотой IndexedDB.</p></details>
     </div>
-
-    <div>
-      <div class="sec">Связь со мной</div>
-      <div class="links">
-        <a class="retro-btn" href="https://t.me/egor23u" target="_blank" rel="noopener">Telegram @egor23u</a>
-        <a class="retro-btn" href="https://www.threads.net/@egor1999u" target="_blank" rel="noopener">Threads @egor1999u</a>
-      </div>
-    </div>
+    <div><div class="sec">Связь со мной</div><div class="links"><a class="retro-btn" href="https://t.me/egor23u" target="_blank" rel="noopener">Telegram @egor23u</a><a class="retro-btn" href="https://www.threads.net/@egor1999u" target="_blank" rel="noopener">Threads @egor1999u</a></div></div>
   </div>
 </div>
 
-<!-- Избранное -->
-<div class="modal" id="favs-modal">
-  <div class="sheet">
-    <div class="sheet-head"><h3>Избранные станции</h3><button type="button" class="close-btn" id="close-favs">X</button></div>
-    <div id="favs-list" style="display:flex; flex-direction:column; gap:8px;"></div>
-  </div>
-</div>
-
-<!-- Моя запись -->
-<div class="modal" id="records-modal">
-  <div class="sheet">
-    <div class="sheet-head"><h3>Моя запись</h3><button type="button" class="close-btn" id="close-records">X</button></div>
-    <div class="rec-toolbar">
-      <label class="rec-meta" style="display:flex;align-items:center;gap:6px;cursor:pointer;">
-        <input type="checkbox" id="select-all-recs"> Выбрать все
-      </label>
-      <div class="rec-actions">
-        <button type="button" class="retro-btn setting-btn" id="delete-selected-recs">Удалить выбранные</button>
-        <button type="button" class="retro-btn setting-btn" id="clear-all-recs">Очистить всё</button>
-      </div>
-    </div>
-    <div id="records-list" style="display:flex; flex-direction:column; gap:8px;"></div>
-  </div>
-</div>
+<div class="modal" id="favs-modal"><div class="sheet"><div class="sheet-head"><h3>Избранные станции</h3><button type="button" class="close-btn" id="close-favs">X</button></div><div id="favs-list" style="display:flex; flex-direction:column; gap:8px;"></div></div></div>
+<div class="modal" id="records-modal"><div class="sheet"><div class="sheet-head"><h3>Моя запись</h3><button type="button" class="close-btn" id="close-records">X</button></div><div class="rec-toolbar"><label class="rec-meta" style="display:flex;align-items:center;gap:6px;cursor:pointer;"><input type="checkbox" id="select-all-recs"> Выбрать все</label><div class="rec-actions"><button type="button" class="retro-btn setting-btn" id="delete-selected-recs">Удалить выбранные</button><button type="button" class="retro-btn setting-btn" id="clear-all-recs">Очистить всё</button></div></div><div id="records-list" style="display:flex; flex-direction:column; gap:8px;"></div></div></div>
 
 <script>
 (() => {
@@ -464,13 +358,10 @@
       { freq: 1400, name: 'DEF CON Radio', url: 'https://ice1.somafm.com/defcon-128-mp3' }
     ]
   };
-
   try {
     const savedFM = JSON.parse(localStorage.getItem('radio90_fm') || 'null');
     if (Array.isArray(savedFM) && savedFM.length) {
-      STATIONS.FM = savedFM.map(item => Array.isArray(item)
-        ? { freq: Number(item[0]), name: String(item[1]), url: String(item[2] || '') }
-        : item);
+      STATIONS.FM = savedFM.map(item => Array.isArray(item) ? { freq: Number(item[0]), name: String(item[1]), url: String(item[2] || '') } : item);
     }
   } catch (_) {}
 
@@ -480,50 +371,27 @@
     { id: '80s', name: 'Синт 80-х', svg: '<rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M6 9h12M6 13h8M6 17h5"/>' },
     { id: 'pocket', name: 'Карманный', svg: '<rect x="6" y="3" width="12" height="18" rx="2"/><circle cx="12" cy="16.5" r="2"/><line x1="9" y1="7" x2="15" y2="7"/>' }
   ];
-
   const COLORS = [
-    { hex: '#ff8c24', rgb: '255, 140, 36' },
-    { hex: '#ff4b4b', rgb: '255, 75, 75' },
-    { hex: '#ffd23f', rgb: '255, 210, 63' },
-    { hex: '#38e07a', rgb: '56, 224, 122' },
-    { hex: '#38bdf8', rgb: '56, 189, 248' },
-    { hex: '#6366f1', rgb: '99, 102, 241' },
+    { hex: '#ff8c24', rgb: '255, 140, 36' }, { hex: '#ff4b4b', rgb: '255, 75, 75' },
+    { hex: '#ffd23f', rgb: '255, 210, 63' }, { hex: '#38e07a', rgb: '56, 224, 122' },
+    { hex: '#38bdf8', rgb: '56, 189, 248' }, { hex: '#6366f1', rgb: '99, 102, 241' },
     { hex: '#c084fc', rgb: '192, 132, 252' }
   ];
-
   const BASE_BUTTONS = [
-    { id: 'rec', label: 'Запись', isRec: true, span: false },
-    { id: 'stop', label: 'Стоп', glyph: '■', span: false },
-    { id: 'play', label: 'Плей', glyph: '▶', span: false },
-    { id: 'pause', label: 'Пауза', glyph: '❚❚', span: false },
-    { id: 'prev', label: 'Назад', glyph: '◀◀', span: false },
-    { id: 'next', label: 'Вперёд', glyph: '▶▶', span: false },
+    { id: 'rec', label: 'Запись', isRec: true, span: false }, { id: 'stop', label: 'Стоп', glyph: '■', span: false },
+    { id: 'play', label: 'Плей', glyph: '▶', span: false }, { id: 'pause', label: 'Пауза', glyph: '❚❚', span: false },
+    { id: 'prev', label: 'Назад', glyph: '◀◀', span: false }, { id: 'next', label: 'Вперёд', glyph: '▶▶', span: false },
     { id: 'library', label: 'Моя запись', glyph: '◉◉', span: true }
   ];
 
-  let state = {
-    band: 'FM',
-    stationIdx: 0,
-    playing: false,
-    recording: false,
-    volume: 70,
-    hiddenIds: [],
-    tags: JSON.parse(localStorage.getItem('radio90_tags') || '[]'),
-    era: '90s',
-    glowMode: 'aura'
-  };
-
+  let state = { band: 'FM', stationIdx: 0, playing: false, recording: false, volume: 70, hiddenIds: [], tags: JSON.parse(localStorage.getItem('radio90_tags') || '[]'), era: '90s', glowMode: 'aura' };
   let favorites = JSON.parse(localStorage.getItem('radio90_fav_list') || '[{"band":"FM","freq":91.0,"name":"Groove Salad","url":"https://ice1.somafm.com/groovesalad-128-mp3"}]');
   let records = JSON.parse(localStorage.getItem('radio90_records_meta') || '[]');
-  let selectedRecIds = new Set();
-  let recChunks = [], recStartedAt = 0, streamAbort = null;
+  let selectedRecIds = new Set(), recChunks = [], recStartedAt = 0, streamAbort = null;
   let previewAudio = null, playingRecId = null, recDbPromise = null;
 
-  const streamAudio = new Audio();
-  streamAudio.preload = 'none';
-  let activeStreamUrl = '';
-
-  let staticOn = true, staticVolume = 0.35;
+  const streamAudio = new Audio(); streamAudio.preload = 'none';
+  let activeStreamUrl = '', staticOn = true, staticVolume = 0.35;
   let radioCtx = null, staticGain = null, bandpass = null, whistleOsc = null;
 
   function openRecDb() {
@@ -538,480 +406,242 @@
     });
     return recDbPromise;
   }
-
-  async function putAudioBlob(id, blob) {
-    const db = await openRecDb();
-    if (!db || !blob || !blob.size) return;
-    const tx = db.transaction('blobs', 'readwrite');
-    tx.objectStore('blobs').put(blob, id);
-  }
-
+  async function putAudioBlob(id, blob) { const db = await openRecDb(); if (db && blob && blob.size) db.transaction('blobs', 'readwrite').objectStore('blobs').put(blob, id); }
   async function getAudioBlob(id) {
-    const db = await openRecDb();
-    if (!db) return null;
-    return new Promise(resolve => {
-      const tx = db.transaction('blobs', 'readonly');
-      const req = tx.objectStore('blobs').get(id);
-      req.onsuccess = () => resolve(req.result || null);
-      req.onerror = () => resolve(null);
-    });
+    const db = await openRecDb(); if (!db) return null;
+    return new Promise(resolve => { const req = db.transaction('blobs', 'readonly').objectStore('blobs').get(id); req.onsuccess = () => resolve(req.result || null); req.onerror = () => resolve(null); });
   }
-
-  async function deleteAudioBlobs(ids) {
-    const db = await openRecDb();
-    if (!db || !ids.length) return;
-    const tx = db.transaction('blobs', 'readwrite');
-    const store = tx.objectStore('blobs');
-    ids.forEach(id => store.delete(id));
-  }
-
-  function stopPreviewAudio() {
-    if (previewAudio) {
-      previewAudio.pause();
-      previewAudio.currentTime = 0;
-    }
-    playingRecId = null;
-  }
+  async function deleteAudioBlobs(ids) { const db = await openRecDb(); if (!db || !ids.length) return; const s = db.transaction('blobs', 'readwrite').objectStore('blobs'); ids.forEach(id => s.delete(id)); }
+  function stopPreviewAudio() { if (previewAudio) { previewAudio.pause(); previewAudio.currentTime = 0; } playingRecId = null; }
 
   function bindPressFeedback(root = document) {
     root.querySelectorAll('.retro-btn, .heart-btn').forEach(el => {
       if (el.dataset.pressBound) return;
       el.dataset.pressBound = '1';
-      const release = () => el.classList.remove('is-pressed');
+      const rel = () => el.classList.remove('is-pressed');
       el.addEventListener('pointerdown', () => el.classList.add('is-pressed'), { passive: true });
-      el.addEventListener('pointerup', release, { passive: true });
-      el.addEventListener('pointercancel', release, { passive: true });
-      el.addEventListener('pointerleave', release, { passive: true });
+      el.addEventListener('pointerup', rel, { passive: true });
+      el.addEventListener('pointercancel', rel, { passive: true });
+      el.addEventListener('pointerleave', rel, { passive: true });
     });
   }
 
   function initStaticEngine() {
     if (radioCtx) return;
-    const AC = window.AudioContext || window.webkitAudioContext;
-    radioCtx = new AC();
-    const len = radioCtx.sampleRate * 2;
-    const buf = radioCtx.createBuffer(1, len, radioCtx.sampleRate);
-    const data = buf.getChannelData(0);
-    for (let i = 0; i < len; i++) {
-      const base = (Math.random() * 2 - 1) * 0.55;
-      const pop = Math.random() < 0.0018 ? (Math.random() * 2 - 1) * 2.4 : 0;
-      data[i] = Math.max(-1, Math.min(1, base + pop));
-    }
+    const AC = window.AudioContext || window.webkitAudioContext; radioCtx = new AC();
+    const len = radioCtx.sampleRate * 2, buf = radioCtx.createBuffer(1, len, radioCtx.sampleRate), data = buf.getChannelData(0);
+    for (let i = 0; i < len; i++) { const base = (Math.random() * 2 - 1) * 0.55; const pop = Math.random() < 0.0018 ? (Math.random() * 2 - 1) * 2.4 : 0; data[i] = Math.max(-1, Math.min(1, base + pop)); }
     const noise = radioCtx.createBufferSource(); noise.buffer = buf; noise.loop = true;
     bandpass = radioCtx.createBiquadFilter(); bandpass.type = 'bandpass'; bandpass.frequency.value = 1850; bandpass.Q.value = 0.85;
     staticGain = radioCtx.createGain(); staticGain.gain.value = 0;
     whistleOsc = radioCtx.createOscillator(); whistleOsc.type = 'sine'; whistleOsc.frequency.value = 2400;
     const wGain = radioCtx.createGain(); wGain.gain.value = 0.04;
-    noise.connect(bandpass); bandpass.connect(staticGain);
-    whistleOsc.connect(wGain); wGain.connect(staticGain);
-    staticGain.connect(radioCtx.destination);
+    noise.connect(bandpass); bandpass.connect(staticGain); whistleOsc.connect(wGain); wGain.connect(staticGain); staticGain.connect(radioCtx.destination);
     noise.start(); whistleOsc.start();
   }
 
   function setStreamNote(msg) {
     const el = document.getElementById('gesture-caption');
     el.textContent = msg || 'Свайп влево / вправо — переключение станции';
-    if (msg) {
-      clearTimeout(setStreamNote._t);
-      setStreamNote._t = setTimeout(() => { el.textContent = 'Свайп влево / вправо — переключение станции'; }, 3800);
-    }
+    clearTimeout(setStreamNote._t);
+    if (msg) setStreamNote._t = setTimeout(() => { el.textContent = 'Свайп влево / вправо — переключение станции'; }, 3600);
   }
 
   function syncStreamAudio() {
     const st = currentStation();
     streamAudio.volume = state.volume / 100;
-    if (!state.playing || !st.url) {
-      activeStreamUrl = '';
-      streamAudio.pause();
-      return;
-    }
+    if (!state.playing || !st.url) { activeStreamUrl = ''; streamAudio.pause(); return; }
     if (activeStreamUrl !== st.url) {
-      activeStreamUrl = st.url;
-      streamAudio.src = st.url;
-      streamAudio.play().catch(err => {
-        if (err && err.name !== 'AbortError') {
-          activeStreamUrl = '';
-          setStreamNote(navigator.onLine ? 'Поток недоступен — слышны помехи' : 'Нет сети — слышны помехи');
-        }
-      });
+      activeStreamUrl = st.url; streamAudio.src = st.url;
+      streamAudio.play().catch(err => { if (err && err.name !== 'AbortError') { activeStreamUrl = ''; setStreamNote('Поток недоступен — слышны помехи'); } });
     }
   }
-
-  streamAudio.addEventListener('error', () => {
-    if (!activeStreamUrl) return;
-    activeStreamUrl = '';
-    setStreamNote(navigator.onLine ? 'Ошибка потока — слышны помехи' : 'Нет сети');
-  });
+  streamAudio.addEventListener('error', () => { if (!activeStreamUrl) return; activeStreamUrl = ''; setStreamNote('Ошибка потока — слышны помехи'); });
 
   function updateStaticAudio() {
-    const btn = document.getElementById('toggle-static');
-    const wrap = document.getElementById('static-vol-wrap');
-    const slider = document.getElementById('static-vol-slider');
+    const btn = document.getElementById('toggle-static'), wrap = document.getElementById('static-vol-wrap'), slider = document.getElementById('static-vol-slider');
     btn.querySelector('.led-dot').classList.toggle('on', staticOn);
     btn.lastChild.textContent = `Помехи: ${staticOn ? 'ВКЛ' : 'ВЫКЛ'}`;
-    slider.disabled = !staticOn;
-    wrap.style.opacity = staticOn ? '1' : '0.45';
+    slider.disabled = !staticOn; wrap.style.opacity = staticOn ? '1' : '0.45';
     document.getElementById('static-status').textContent = staticOn ? 'Активны при переключении' : 'Отключены';
     if (!radioCtx || !staticGain) return;
     if (!state.playing || !staticOn) { staticGain.gain.setTargetAtTime(0, radioCtx.currentTime, 0.04); return; }
-    const hasStream = Boolean(currentStation().url && activeStreamUrl);
-    const mult = hasStream ? 0.14 : 0.42;
+    const mult = (currentStation().url && activeStreamUrl) ? 0.14 : 0.42;
     staticGain.gain.setTargetAtTime(staticVolume * mult * (state.volume / 100), radioCtx.currentTime, 0.05);
   }
 
-  ['dots-top', 'dots-bottom'].forEach(id => {
-    const el = document.getElementById(id);
-    for (let i = 0; i < 44; i++) el.appendChild(document.createElement('span'));
-  });
+  ['dots-top', 'dots-bottom'].forEach(id => { const el = document.getElementById(id); for (let i = 0; i < 44; i++) el.appendChild(document.createElement('span')); });
   const ticksEl = document.getElementById('scale-ticks');
-  for (let i = 0; i < 49; i++) {
-    const d = document.createElement('div');
-    d.className = 'tick' + (i % 8 === 0 ? ' tall' : '');
-    ticksEl.appendChild(d);
-  }
+  for (let i = 0; i < 49; i++) { const d = document.createElement('div'); d.className = 'tick' + (i % 8 === 0 ? ' tall' : ''); ticksEl.appendChild(d); }
 
-  function currentStation() {
-    const list = STATIONS[state.band];
-    state.stationIdx = ((state.stationIdx % list.length) + list.length) % list.length;
-    return list[state.stationIdx];
-  }
-
-  function stepStation(delta) {
-    const list = STATIONS[state.band];
-    state.stationIdx = (state.stationIdx + delta + list.length) % list.length;
-    updateStationUI();
-  }
-
-  function isFav(st) {
-    return favorites.some(f => f.band === state.band && f.name === st.name);
-  }
+  function currentStation() { const list = STATIONS[state.band]; state.stationIdx = ((state.stationIdx % list.length) + list.length) % list.length; return list[state.stationIdx]; }
+  function stepStation(delta) { const list = STATIONS[state.band]; state.stationIdx = (state.stationIdx + delta + list.length) % list.length; updateStationUI(); }
+  function isFav(st) { return favorites.some(f => f.band === state.band && f.name === st.name); }
 
   function updateStationUI() {
-    const list = STATIONS[state.band];
-    const st = currentStation();
+    const list = STATIONS[state.band], st = currentStation();
     document.getElementById('freq-display').textContent = state.band === 'FM' ? Number(st.freq).toFixed(1) : String(Math.round(st.freq));
     const norm = list.length > 1 ? state.stationIdx / (list.length - 1) : 0.5;
-    document.getElementById('scale-track').style.transform = `translateX(calc(-50% + ${(0.5 - norm) * 44}%))`;
+    document.getElementById('scale-track').style.transform = `translate3d(calc(-50% + ${(0.5 - norm) * 44}%), 0, 0)`;
     document.getElementById('station-title').textContent = st.name;
-
-    const pill = document.getElementById('live-pill');
-    const txt = document.getElementById('live-text');
-    pill.classList.toggle('on', state.playing);
-    txt.textContent = state.playing ? 'прямой эфир' : 'остановлено';
+    document.getElementById('live-pill').classList.toggle('on', state.playing);
+    document.getElementById('live-text').textContent = state.playing ? 'прямой эфир' : 'остановлено';
     document.getElementById('heart-btn').classList.toggle('active', isFav(st));
-    syncStreamAudio();
-    updateStaticAudio();
+    syncStreamAudio(); updateStaticAudio();
   }
 
   function saveTags() { localStorage.setItem('radio90_tags', JSON.stringify(state.tags)); }
+  function formatBytes(bytes) { return !bytes ? '0 КБ' : bytes < 1048576 ? `${(bytes / 1024).toFixed(1)} КБ` : `${(bytes / 1048576).toFixed(2)} МБ`; }
+  function persistRecordsMeta() { localStorage.setItem('radio90_records_meta', JSON.stringify(records.map(({ url: _u, ...rest }) => rest))); }
 
   function renderDeck() {
-    const grid = document.getElementById('deck-grid');
-    grid.innerHTML = '';
+    const grid = document.getElementById('deck-grid'); grid.innerHTML = '';
     const items = [...BASE_BUTTONS, ...state.tags.map(t => ({ id: t.id, label: t.label, glyph: '✦', span: false }))];
     const visibleCount = items.filter(b => !state.hiddenIds.includes(b.id)).length;
     grid.style.setProperty('--deck-cols', visibleCount > 9 ? 4 : 3);
     grid.style.setProperty('--deck-density', visibleCount > 7 ? Math.max(0.76, 1 - (visibleCount - 7) * 0.06) : 1);
-
     items.forEach(b => {
-      const btn = document.createElement('button');
-      btn.type = 'button';
+      const btn = document.createElement('button'); btn.type = 'button';
       btn.className = 'retro-btn deck-btn' + (b.span ? ' span-full' : '') + (state.hiddenIds.includes(b.id) ? ' hidden-btn' : '') + (b.isRec && state.recording ? ' recording' : '');
       btn.innerHTML = b.isRec ? '<span class="rec-dot"></span><span>Запись</span>' : `<span>${b.glyph}</span><span>${b.label}</span>`;
       btn.addEventListener('click', () => {
-        if (b.id === 'play') {
-          stopPreviewAudio();
-          initStaticEngine();
-          if (radioCtx.state === 'suspended') radioCtx.resume();
-          state.playing = true;
-          updateStationUI();
-        } else if (b.id === 'stop' || b.id === 'pause') {
-          if (state.recording && streamAbort) streamAbort.abort();
-          stopPreviewAudio();
-          state.playing = false;
-          updateStationUI();
-        } else if (b.id === 'prev') {
-          stepStation(-1);
-        } else if (b.id === 'next') {
-          stepStation(1);
-        } else if (b.id === 'rec') {
-          toggleRecording();
-        } else if (b.id === 'library') {
-          openRecordsModal();
-        }
+        if (b.id === 'play') { stopPreviewAudio(); initStaticEngine(); if (radioCtx.state === 'suspended') radioCtx.resume(); state.playing = true; updateStationUI(); }
+        else if (b.id === 'stop' || b.id === 'pause') { if (state.recording && streamAbort) streamAbort.abort(); stopPreviewAudio(); state.playing = false; updateStationUI(); }
+        else if (b.id === 'prev') stepStation(-1);
+        else if (b.id === 'next') stepStation(1);
+        else if (b.id === 'rec') toggleRecording();
+        else if (b.id === 'library') openRecordsModal();
       });
       grid.appendChild(btn);
     });
 
-    const box = document.getElementById('btn-visibility-list');
-    box.innerHTML = '';
+    const box = document.getElementById('btn-visibility-list'); box.innerHTML = '';
     BASE_BUTTONS.forEach(b => {
       const hidden = state.hiddenIds.includes(b.id);
-      const t = document.createElement('button');
-      t.type = 'button'; t.className = 'retro-btn setting-btn';
+      const t = document.createElement('button'); t.type = 'button'; t.className = 'retro-btn setting-btn';
       t.innerHTML = `<span class="led-dot ${!hidden ? 'on' : ''}"></span><span>${b.label}</span>`;
-      t.addEventListener('click', () => {
-        state.hiddenIds = hidden ? state.hiddenIds.filter(x => x !== b.id) : [...state.hiddenIds, b.id];
-        renderDeck();
-      });
+      t.addEventListener('click', () => { state.hiddenIds = hidden ? state.hiddenIds.filter(x => x !== b.id) : [...state.hiddenIds, b.id]; renderDeck(); });
       box.appendChild(t);
     });
 
-    const tagsBox = document.getElementById('custom-tags-list');
-    tagsBox.innerHTML = '';
+    const tagsBox = document.getElementById('custom-tags-list'); tagsBox.innerHTML = '';
     state.tags.forEach((tag, idx) => {
-      const row = document.createElement('div');
-      row.className = 'tag-row';
+      const row = document.createElement('div'); row.className = 'tag-row';
       row.innerHTML = `<span style="font-size:12px;font-weight:700;">${tag.label}</span><div style="display:flex;gap:6px;"><button type="button" class="retro-btn setting-btn" data-ren>Изменить</button><button type="button" class="retro-btn setting-btn" data-del>Удалить</button></div>`;
-      row.querySelector('[data-ren]').addEventListener('click', () => {
-        const next = prompt('Название тега:', tag.label);
-        if (next && next.trim()) { state.tags[idx].label = next.trim().slice(0, 14); saveTags(); renderDeck(); }
-      });
-      row.querySelector('[data-del]').addEventListener('click', () => {
-        state.tags.splice(idx, 1); saveTags(); renderDeck();
-      });
+      row.querySelector('[data-ren]').addEventListener('click', () => { const n = prompt('Название тега:', tag.label); if (n && n.trim()) { state.tags[idx].label = n.trim().slice(0, 14); saveTags(); renderDeck(); } });
+      row.querySelector('[data-del]').addEventListener('click', () => { state.tags.splice(idx, 1); saveTags(); renderDeck(); });
       tagsBox.appendChild(row);
     });
-
     bindPressFeedback();
-  }
-
-  function formatBytes(bytes) {
-    if (!bytes) return '0 КБ';
-    return bytes < 1024 * 1024 ? `${(bytes / 1024).toFixed(1)} КБ` : `${(bytes / (1024 * 1024)).toFixed(2)} МБ`;
-  }
-
-  function persistRecordsMeta() {
-    localStorage.setItem('radio90_records_meta', JSON.stringify(records.map(({ url: _u, ...rest }) => rest)));
   }
 
   async function toggleRecording() {
     if (!state.recording) {
-      const st = currentStation();
-      state.recording = true;
-      recStartedAt = Date.now();
-      recChunks = [];
-      renderDeck();
-      streamAbort = new AbortController();
-      setStreamNote('Идёт запись — нажмите «Запись» или «Стоп»');
+      const st = currentStation(); state.recording = true; recStartedAt = Date.now(); recChunks = []; renderDeck();
+      streamAbort = new AbortController(); setStreamNote('Идёт запись — нажмите «Запись» или «Стоп»');
       try {
         if (!st.url) throw new Error('no-url');
         const res = await fetch(st.url, { signal: streamAbort.signal, cache: 'no-store' });
         const reader = res.body.getReader();
-        for (;;) {
-          const { done, value } = await reader.read();
-          if (done) break;
-          recChunks.push(value);
-        }
+        for (;;) { const { done, value } = await reader.read(); if (done) break; recChunks.push(value); }
       } catch (_) {}
-      const blob = new Blob(recChunks, { type: 'audio/mpeg' });
-      const id = String(Date.now());
+      const blob = new Blob(recChunks, { type: 'audio/mpeg' }), id = String(Date.now());
       if (blob.size) await putAudioBlob(id, blob);
-      records.unshift({
-        id,
-        title: st.name,
-        date: new Date(recStartedAt).toLocaleString('ru-RU'),
-        size: blob.size || 0,
-        url: blob.size ? URL.createObjectURL(blob) : ''
-      });
-      persistRecordsMeta();
-      state.recording = false;
-      streamAbort = null;
-      renderDeck();
-      setStreamNote('Фрагмент добавлен в «Моя запись»');
-    } else {
-      if (streamAbort) streamAbort.abort();
-      state.recording = false;
-      renderDeck();
-    }
+      records.unshift({ id, title: st.name, date: new Date(recStartedAt).toLocaleString('ru-RU'), size: blob.size || 0, url: blob.size ? URL.createObjectURL(blob) : '' });
+      persistRecordsMeta(); state.recording = false; streamAbort = null; renderDeck(); setStreamNote('Фрагмент добавлен в «Моя запись»');
+    } else { if (streamAbort) streamAbort.abort(); state.recording = false; renderDeck(); }
   }
 
   async function togglePreviewRecord(rec, btn) {
-    if (playingRecId === rec.id && previewAudio && !previewAudio.paused) {
-      previewAudio.pause();
-      playingRecId = null;
-      if (btn) btn.textContent = 'Плей';
-      return;
-    }
-
-    state.playing = false;
-    updateStationUI();
-    stopPreviewAudio();
+    if (playingRecId === rec.id && previewAudio && !previewAudio.paused) { previewAudio.pause(); playingRecId = null; if (btn) btn.textContent = 'Плей'; return; }
+    state.playing = false; updateStationUI(); stopPreviewAudio();
     document.querySelectorAll('#records-list [data-act="play"]').forEach(b => (b.textContent = 'Плей'));
-
     let url = rec.url;
-    if (!url) {
-      const blob = await getAudioBlob(rec.id);
-      if (blob && blob.size) {
-        url = URL.createObjectURL(blob);
-        rec.url = url;
-      }
-    }
-    if (!url) {
-      setStreamNote('Аудиофайл не найден (запись была без потока)');
-      return;
-    }
-
-    previewAudio = new Audio(url);
-    previewAudio.volume = state.volume / 100;
-    playingRecId = rec.id;
-    if (btn) btn.textContent = 'Пауза';
-
-    previewAudio.onended = () => {
-      playingRecId = null;
-      if (btn) btn.textContent = 'Плей';
-    };
-    previewAudio.onerror = () => {
-      playingRecId = null;
-      if (btn) btn.textContent = 'Плей';
-      setStreamNote('Не удалось воспроизвести запись');
-    };
-    previewAudio.play().catch(() => {
-      playingRecId = null;
-      if (btn) btn.textContent = 'Плей';
-    });
+    if (!url) { const blob = await getAudioBlob(rec.id); if (blob && blob.size) { url = URL.createObjectURL(blob); rec.url = url; } }
+    if (!url) { setStreamNote('Аудиофайл не найден'); return; }
+    previewAudio = new Audio(url); previewAudio.volume = state.volume / 100; playingRecId = rec.id; if (btn) btn.textContent = 'Пауза';
+    previewAudio.onended = previewAudio.onerror = () => { playingRecId = null; if (btn) btn.textContent = 'Плей'; };
+    previewAudio.play().catch(() => { playingRecId = null; if (btn) btn.textContent = 'Плей'; });
   }
 
   function openRecordsModal() {
-    const list = document.getElementById('records-list');
-    const selectAll = document.getElementById('select-all-recs');
+    const list = document.getElementById('records-list'), selectAll = document.getElementById('select-all-recs');
     list.innerHTML = records.length ? '' : '<div class="rec-meta">Записей пока нет.</div>';
     selectAll.checked = records.length > 0 && records.every(r => selectedRecIds.has(r.id));
-
     records.forEach((r, i) => {
-      const card = document.createElement('div');
-      card.className = 'rec-item';
-      const checked = selectedRecIds.has(r.id) ? 'checked' : '';
+      const card = document.createElement('div'); card.className = 'rec-item';
       const isPlayingThis = playingRecId === r.id && previewAudio && !previewAudio.paused;
-      card.innerHTML = `
-        <div class="rec-top">
-          <input type="checkbox" data-sel ${checked} aria-label="Выбрать запись">
-          <div style="font-weight:700;">${r.title}</div>
-        </div>
-        <div class="rec-meta">${r.date} • ${formatBytes(r.size)}</div>
-        <div class="rec-actions">
-          <button type="button" class="retro-btn setting-btn" data-act="play">${isPlayingThis ? 'Пауза' : 'Плей'}</button>
-          <button type="button" class="retro-btn setting-btn" data-act="ren">Изменить</button>
-          <a class="retro-btn setting-btn" style="text-decoration:none;" href="${r.url || '#'}" download="radio90-${r.id}.mp3">Скачать</a>
-          <button type="button" class="retro-btn setting-btn" data-act="del">Удалить</button>
-        </div>`;
+      card.innerHTML = `<div class="rec-top"><input type="checkbox" data-sel ${selectedRecIds.has(r.id) ? 'checked' : ''}><div style="font-weight:700;">${r.title}</div></div><div class="rec-meta">${r.date} • ${formatBytes(r.size)}</div><div class="rec-actions"><button type="button" class="retro-btn setting-btn" data-act="play">${isPlayingThis ? 'Пауза' : 'Плей'}</button><button type="button" class="retro-btn setting-btn" data-act="ren">Изменить</button><a class="retro-btn setting-btn" style="text-decoration:none;" href="${r.url || '#'}" download="radio90-${r.id}.mp3">Скачать</a><button type="button" class="retro-btn setting-btn" data-act="del">Удалить</button></div>`;
       const playBtn = card.querySelector('[data-act="play"]');
       playBtn.addEventListener('click', () => togglePreviewRecord(r, playBtn));
-      card.querySelector('[data-sel]').addEventListener('change', e => {
-        if (e.target.checked) selectedRecIds.add(r.id); else selectedRecIds.delete(r.id);
-        selectAll.checked = records.length > 0 && records.every(x => selectedRecIds.has(x.id));
-      });
-      card.querySelector('[data-act="ren"]').addEventListener('click', () => {
-        const n = prompt('Новое название записи:', r.title);
-        if (n && n.trim()) { r.title = n.trim(); persistRecordsMeta(); openRecordsModal(); }
-      });
-      card.querySelector('[data-act="del"]').addEventListener('click', async () => {
-        if (playingRecId === r.id) stopPreviewAudio();
-        selectedRecIds.delete(r.id);
-        await deleteAudioBlobs([r.id]);
-        records.splice(i, 1);
-        persistRecordsMeta();
-        openRecordsModal();
-      });
+      card.querySelector('[data-sel]').addEventListener('change', e => { if (e.target.checked) selectedRecIds.add(r.id); else selectedRecIds.delete(r.id); selectAll.checked = records.length > 0 && records.every(x => selectedRecIds.has(x.id)); });
+      card.querySelector('[data-act="ren"]').addEventListener('click', () => { const n = prompt('Новое название записи:', r.title); if (n && n.trim()) { r.title = n.trim(); persistRecordsMeta(); openRecordsModal(); } });
+      card.querySelector('[data-act="del"]').addEventListener('click', async () => { if (playingRecId === r.id) stopPreviewAudio(); selectedRecIds.delete(r.id); await deleteAudioBlobs([r.id]); records.splice(i, 1); persistRecordsMeta(); openRecordsModal(); });
       list.appendChild(card);
     });
-    bindPressFeedback(list);
-    document.getElementById('records-modal').classList.add('open');
+    bindPressFeedback(list); document.getElementById('records-modal').classList.add('open');
   }
 
-  document.getElementById('select-all-recs').addEventListener('change', e => {
-    selectedRecIds = e.target.checked ? new Set(records.map(r => r.id)) : new Set();
-    openRecordsModal();
-  });
-  document.getElementById('delete-selected-recs').addEventListener('click', async () => {
-    if (!selectedRecIds.size) return;
-    stopPreviewAudio();
-    const ids = [...selectedRecIds];
-    await deleteAudioBlobs(ids);
-    records = records.filter(r => !selectedRecIds.has(r.id));
-    selectedRecIds.clear();
-    persistRecordsMeta();
-    openRecordsModal();
-  });
-  document.getElementById('clear-all-recs').addEventListener('click', async () => {
-    if (!records.length) return;
-    stopPreviewAudio();
-    await deleteAudioBlobs(records.map(r => r.id));
-    records = [];
-    selectedRecIds.clear();
-    persistRecordsMeta();
-    openRecordsModal();
-  });
+  document.getElementById('select-all-recs').addEventListener('change', e => { selectedRecIds = e.target.checked ? new Set(records.map(r => r.id)) : new Set(); openRecordsModal(); });
+  document.getElementById('delete-selected-recs').addEventListener('click', async () => { if (!selectedRecIds.size) return; stopPreviewAudio(); await deleteAudioBlobs([...selectedRecIds]); records = records.filter(r => !selectedRecIds.has(r.id)); selectedRecIds.clear(); persistRecordsMeta(); openRecordsModal(); });
+  document.getElementById('clear-all-recs').addEventListener('click', async () => { if (!records.length) return; stopPreviewAudio(); await deleteAudioBlobs(records.map(r => r.id)); records = []; selectedRecIds.clear(); persistRecordsMeta(); openRecordsModal(); });
 
   function openFavsModal() {
-    const list = document.getElementById('favs-list');
-    list.innerHTML = favorites.length ? '' : '<div class="rec-meta">Список избранного пуст.</div>';
+    const list = document.getElementById('favs-list'); list.innerHTML = favorites.length ? '' : '<div class="rec-meta">Список избранного пуст.</div>';
     favorites.forEach(f => {
-      const btn = document.createElement('button');
-      btn.type = 'button'; btn.className = 'retro-btn era-card';
+      const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'retro-btn era-card';
       btn.innerHTML = `<svg width="18" height="18" viewBox="0 0 24 24"><path fill="#e53935" d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg><span>${f.band} ${f.freq} — ${f.name}</span>`;
-      btn.addEventListener('click', () => {
-        state.band = f.band;
-        const idx = STATIONS[state.band].findIndex(s => s.name === f.name);
-        state.stationIdx = idx >= 0 ? idx : 0;
-        syncBandButtons(); updateStationUI();
-        document.getElementById('favs-modal').classList.remove('open');
-      });
+      btn.addEventListener('click', () => { state.band = f.band; const idx = STATIONS[state.band].findIndex(s => s.name === f.name); state.stationIdx = idx >= 0 ? idx : 0; syncBandButtons(); updateStationUI(); document.getElementById('favs-modal').classList.remove('open'); });
       list.appendChild(btn);
     });
-    bindPressFeedback(list);
-    document.getElementById('favs-modal').classList.add('open');
+    bindPressFeedback(list); document.getElementById('favs-modal').classList.add('open');
   }
 
-  function syncBandButtons() {
-    const isFm = state.band === 'FM';
-    document.getElementById('btn-fm').querySelector('.led-dot').classList.toggle('on', isFm);
-    document.getElementById('btn-am').querySelector('.led-dot').classList.toggle('on', !isFm);
-  }
+  function syncBandButtons() { const isFm = state.band === 'FM'; document.getElementById('btn-fm').querySelector('.led-dot').classList.toggle('on', isFm); document.getElementById('btn-am').querySelector('.led-dot').classList.toggle('on', !isFm); }
 
-  const dialCard = document.getElementById('dial-card');
-  let swipeStartX = null;
-  dialCard.addEventListener('pointerdown', e => { if (e.target.closest('button')) return; swipeStartX = e.clientX; });
-  dialCard.addEventListener('pointerup', e => {
-    if (swipeStartX === null) return;
-    const dx = e.clientX - swipeStartX; swipeStartX = null;
-    if (Math.abs(dx) > 34) stepStation(dx < 0 ? 1 : -1);
+  // Плавный свайп шкалы через rAF
+  const dialCard = document.getElementById('dial-card'), scaleTrack = document.getElementById('scale-track');
+  let swipeStartX = null, rafId = null, pendingDx = 0;
+  dialCard.addEventListener('pointerdown', e => {
+    if (e.target.closest('button')) return;
+    swipeStartX = e.clientX; pendingDx = 0; scaleTrack.classList.add('dragging');
+    dialCard.setPointerCapture(e.pointerId);
   });
+  dialCard.addEventListener('pointermove', e => {
+    if (swipeStartX === null) return;
+    pendingDx = Math.max(-120, Math.min(120, e.clientX - swipeStartX));
+    if (!rafId) {
+      rafId = requestAnimationFrame(() => {
+        const list = STATIONS[state.band];
+        const norm = list.length > 1 ? state.stationIdx / (list.length - 1) : 0.5;
+        scaleTrack.style.transform = `translate3d(calc(-50% + ${(0.5 - norm) * 44}% + ${pendingDx * 0.25}px), 0, 0)`;
+        rafId = null;
+      });
+    }
+  });
+  const finishSwipe = () => {
+    if (swipeStartX === null) return;
+    const dx = pendingDx; swipeStartX = null; pendingDx = 0;
+    scaleTrack.classList.remove('dragging');
+    if (Math.abs(dx) > 36) stepStation(dx < 0 ? 1 : -1);
+    else updateStationUI();
+  };
+  dialCard.addEventListener('pointerup', finishSwipe);
+  dialCard.addEventListener('pointercancel', finishSwipe);
 
   document.getElementById('heart-btn').addEventListener('click', () => {
     const st = currentStation();
-    favorites = isFav(st)
-      ? favorites.filter(f => !(f.band === state.band && f.name === st.name))
-      : [{ band: state.band, freq: st.freq, name: st.name, url: st.url || '' }, ...favorites];
-    localStorage.setItem('radio90_fav_list', JSON.stringify(favorites));
-    updateStationUI();
+    favorites = isFav(st) ? favorites.filter(f => !(f.band === state.band && f.name === st.name)) : [{ band: state.band, freq: st.freq, name: st.name, url: st.url || '' }, ...favorites];
+    localStorage.setItem('radio90_fav_list', JSON.stringify(favorites)); updateStationUI();
   });
 
   const eraGrid = document.getElementById('era-grid');
-  ERAS.forEach(e => {
-    const b = document.createElement('button'); b.type = 'button'; b.className = 'retro-btn era-card' + (state.era === e.id ? ' active' : '');
-    b.innerHTML = `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">${e.svg}</svg><span>${e.name}</span>`;
-    b.addEventListener('click', () => { state.era = e.id; document.body.dataset.era = e.id; eraGrid.querySelectorAll('.era-card').forEach(x => x.classList.toggle('active', x === b)); });
-    eraGrid.appendChild(b);
-  });
+  ERAS.forEach(e => { const b = document.createElement('button'); b.type = 'button'; b.className = 'retro-btn era-card' + (state.era === e.id ? ' active' : ''); b.innerHTML = `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">${e.svg}</svg><span>${e.name}</span>`; b.addEventListener('click', () => { state.era = e.id; document.body.dataset.era = e.id; eraGrid.querySelectorAll('.era-card').forEach(x => x.classList.toggle('active', x === b)); }); eraGrid.appendChild(b); });
 
   const swatchRow = document.getElementById('swatch-row');
-  COLORS.forEach((c, i) => {
-    const sw = document.createElement('button'); sw.type = 'button'; sw.className = 'swatch' + (i === 0 ? ' active' : ''); sw.style.background = c.hex;
-    sw.addEventListener('click', () => {
-      document.documentElement.style.setProperty('--glow-color', c.hex); document.documentElement.style.setProperty('--glow-rgb', c.rgb);
-      swatchRow.querySelectorAll('.swatch').forEach(x => x.classList.toggle('active', x === sw));
-    });
-    swatchRow.appendChild(sw);
-  });
+  COLORS.forEach((c, i) => { const sw = document.createElement('button'); sw.type = 'button'; sw.className = 'swatch' + (i === 0 ? ' active' : ''); sw.style.background = c.hex; sw.addEventListener('click', () => { document.documentElement.style.setProperty('--glow-color', c.hex); document.documentElement.style.setProperty('--glow-rgb', c.rgb); swatchRow.querySelectorAll('.swatch').forEach(x => x.classList.toggle('active', x === sw)); }); swatchRow.appendChild(sw); });
 
-  const setGlowMode = m => {
-    state.glowMode = m;
-    document.body.classList.remove('glow-normal', 'glow-aura', 'glow-rainbow'); document.body.classList.add(`glow-${m}`);
-    ['normal', 'aura', 'rainbow'].forEach(x => {
-      document.getElementById(`mode-${x}`).querySelector('.led-dot').classList.toggle('on', x === m);
-    });
-  };
+  const setGlowMode = m => { state.glowMode = m; document.body.classList.remove('glow-normal', 'glow-aura', 'glow-rainbow'); document.body.classList.add(`glow-${m}`); ['normal', 'aura', 'rainbow'].forEach(x => document.getElementById(`mode-${x}`).querySelector('.led-dot').classList.toggle('on', x === m)); };
   document.getElementById('mode-normal').addEventListener('click', () => setGlowMode('normal'));
   document.getElementById('mode-aura').addEventListener('click', () => setGlowMode('aura'));
   document.getElementById('mode-rainbow').addEventListener('click', () => setGlowMode('rainbow'));
@@ -1024,12 +654,9 @@
     document.querySelector('.knob').style.transform = `rotate(${-135 + (state.volume / 100) * 270}deg)`;
     document.getElementById('vol-label').textContent = `ГРОМКОСТЬ ${state.volume}%`;
     document.getElementById('vol-slider').value = state.volume; document.getElementById('vol-slider-val').textContent = `${state.volume}%`;
-    streamAudio.volume = state.volume / 100;
-    if (previewAudio) previewAudio.volume = state.volume / 100;
-    updateStaticAudio();
+    streamAudio.volume = state.volume / 100; if (previewAudio) previewAudio.volume = state.volume / 100; updateStaticAudio();
   }
-  const knob = document.getElementById('vol-knob');
-  let dragY = null, startVol = 70;
+  const knob = document.getElementById('vol-knob'); let dragY = null, startVol = 70;
   knob.addEventListener('pointerdown', e => { dragY = e.clientY; startVol = state.volume; knob.setPointerCapture(e.pointerId); });
   knob.addEventListener('pointermove', e => { if (dragY === null) return; setVolume(startVol + (dragY - e.clientY) * 0.6); });
   knob.addEventListener('pointerup', () => { dragY = null; });
@@ -1037,29 +664,17 @@
   document.getElementById('glow-slider').addEventListener('input', e => { document.documentElement.style.setProperty('--glow-intensity', String(Number(e.target.value) / 100)); document.getElementById('glow-val').textContent = `${e.target.value}%`; });
   document.getElementById('btn-scale-slider').addEventListener('input', e => { document.documentElement.style.setProperty('--btn-scale', String(Number(e.target.value) / 100)); document.getElementById('btn-scale-val').textContent = `${e.target.value}%`; });
   document.getElementById('vol-slider').addEventListener('input', e => setVolume(Number(e.target.value)));
-  document.getElementById('add-extra-btn').addEventListener('click', () => {
-    const n = state.tags.length + 1;
-    state.tags.push({ id: `tag_${Date.now()}`, label: `Тег ${n}` });
-    saveTags(); renderDeck();
-  });
+  document.getElementById('add-extra-btn').addEventListener('click', () => { state.tags.push({ id: `tag_${Date.now()}`, label: `Тег ${state.tags.length + 1}` }); saveTags(); renderDeck(); });
   document.getElementById('clear-tags-btn').addEventListener('click', () => { state.tags = []; saveTags(); renderDeck(); });
-
   document.getElementById('btn-fm').addEventListener('click', () => { state.band = 'FM'; state.stationIdx = 0; syncBandButtons(); updateStationUI(); });
   document.getElementById('btn-am').addEventListener('click', () => { state.band = 'AM'; state.stationIdx = 0; syncBandButtons(); updateStationUI(); });
-
   document.getElementById('open-settings').addEventListener('click', () => document.getElementById('settings-modal').classList.add('open'));
   document.getElementById('close-settings').addEventListener('click', () => document.getElementById('settings-modal').classList.remove('open'));
   document.getElementById('open-favs').addEventListener('click', openFavsModal);
   document.getElementById('close-favs').addEventListener('click', () => document.getElementById('favs-modal').classList.remove('open'));
   document.getElementById('close-records').addEventListener('click', () => { stopPreviewAudio(); document.getElementById('records-modal').classList.remove('open'); });
 
-  const MY = [
-    ['Маруся', 'Marusya'], ['Ретро FM', 'Retro FM'], ['Вести ФМ', 'Вести FM', 'Vesti FM'],
-    ['Русское Радио', 'Russkoe Radio'], ['Дорожное', 'Dorognoe'], ['Новое Радио', 'Novoe Radio'],
-    ['Европа Плюс', 'Europa Plus'], ['Рекорд', 'Radio Record'], ['Маяк', 'Mayak'],
-    ['Монте', 'Monte Carlo'], ['Детское радио', 'Detskoe Radio', 'Детское'],
-    ['Серебряный дождь', 'Silver Rain', 'Серебряный Дождь']
-  ];
+  const MY = [['Маруся', 'Marusya'], ['Ретро FM', 'Retro FM'], ['Вести ФМ', 'Вести FM', 'Vesti FM'], ['Русское Радио', 'Russkoe Radio'], ['Дорожное', 'Dorognoe'], ['Новое Радио', 'Novoe Radio'], ['Европа Плюс', 'Europa Plus'], ['Рекорд', 'Radio Record'], ['Маяк', 'Mayak'], ['Монте', 'Monte Carlo'], ['Детское радио', 'Detskoe Radio', 'Детское'], ['Серебряный дождь', 'Silver Rain', 'Серебряный Дождь']];
   async function findStation(names) {
     for (const n of names) {
       try {
@@ -1071,21 +686,16 @@
     }
     return null;
   }
-  Promise.all(MY.map(findStation)).then(res => {
-    const found = res.filter(Boolean).map((s, i) => ({ freq: +(89 + i * 1.6).toFixed(1), name: s.name, url: s.url }));
+  Promise.allSettled(MY.map(findStation)).then(res => {
+    const found = res.filter(r => r.status === 'fulfilled' && r.value).map((r, i) => ({ freq: +(89 + i * 1.6).toFixed(1), name: r.value.name, url: r.value.url }));
     if (found.length) {
-      STATIONS.FM = found;
-      state.stationIdx = 0;
+      STATIONS.FM = found; state.stationIdx = 0;
       try { localStorage.setItem('radio90_fm', JSON.stringify(found)); } catch (_) {}
-      if (state.band === 'FM') updateStationUI();
+      if (!state.playing && state.band === 'FM') updateStationUI();
     }
   });
 
-  bindPressFeedback();
-  setVolume(70);
-  syncBandButtons();
-  renderDeck();
-  updateStationUI();
+  bindPressFeedback(); setVolume(70); syncBandButtons(); renderDeck(); updateStationUI();
 })();
 </script>
 </body>
