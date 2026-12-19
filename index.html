@@ -100,7 +100,6 @@
     display: flex; justify-content: space-between; font-size: 14px; color: rgba(255,255,255,0.8);
     font-variant-numeric: tabular-nums;
   }
-  /* Стрелка по центру — строго по высоте крупных белых делений */
   .needle {
     position: absolute; top: 8px; height: 34px; width: 3.5px; left: 50%; transform: translateX(-50%);
     background: var(--glow-color); border-radius: 999px; pointer-events: none; z-index: 2;
@@ -143,7 +142,6 @@
   .heart-btn svg { width: 18px; height: 18px; fill: #7f7d7a; transition: fill 0.18s ease, transform 0.18s ease; }
   .heart-btn.active svg { fill: #e53935; transform: scale(1.08); }
 
-  /* Объёмные белые кнопки 90-х + надёжный эффект прожатия */
   .retro-btn {
     border: 1px solid rgba(255,255,255,0.62);
     background: linear-gradient(180deg, #fcfaf6 0%, #e5e0d6 68%, #cbc5ba 100%);
@@ -256,9 +254,7 @@
   .close-btn { border: none; background: rgba(255,255,255,0.14); color: #fff; width: 32px; height: 32px; border-radius: 50%; cursor: pointer; font-weight: 800; }
   .sec { font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); margin-bottom: 6px; }
   .era-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
-  .era-card {
-    border-radius: 14px; padding: 10px; display: flex; align-items: center; gap: 10px; text-align: left; font-weight: 700; font-size: 13px;
-  }
+  .era-card { border-radius: 14px; padding: 10px; display: flex; align-items: center; gap: 10px; text-align: left; font-weight: 700; font-size: 13px; }
   .era-card.active { outline: 2px solid var(--glow-color); }
   .swatch-row { display: flex; gap: 8px; flex-wrap: wrap; }
   .swatch { width: 30px; height: 30px; border-radius: 50%; border: 2px solid rgba(255,255,255,0.35); cursor: pointer; box-shadow: 0 3px 8px rgba(0,0,0,0.4); }
@@ -284,10 +280,7 @@
   .faq summary { font-size: 13px; font-weight: 700; cursor: pointer; }
   .faq p { font-size: 12px; color: var(--muted); margin-top: 6px; line-height: 1.45; }
   .links { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-  .links a {
-    text-align: center; text-decoration: none; padding: 10px; border-radius: 12px;
-    font-weight: 700; font-size: 13px;
-  }
+  .links a { text-align: center; text-decoration: none; padding: 10px; border-radius: 12px; font-weight: 700; font-size: 13px; }
 </style>
 </head>
 <body data-era="90s" class="glow-aura">
@@ -297,7 +290,7 @@
 
   <section class="dial-card" id="dial-card" aria-label="Шкала радио">
     <div class="dial-glow"></div>
-    <div class="freq-display" id="freq-display">89.0</div>
+    <div class="freq-display" id="freq-display">91.0</div>
     <div class="scale-box">
       <div class="needle" id="needle"></div>
       <div class="scale-track" id="scale-track">
@@ -305,10 +298,10 @@
         <div class="scale-labels"><span>88</span><span>90</span><span>92</span></div>
       </div>
     </div>
-    <div class="gesture-caption">Свайп влево / вправо — переключение станции</div>
+    <div class="gesture-caption" id="gesture-caption">Свайп влево / вправо — переключение станции</div>
     <div class="station-bar">
       <div class="station-left">
-        <span class="station-title" id="station-title">Маруся</span>
+        <span class="station-title" id="station-title">Groove Salad</span>
         <span class="live-pill" id="live-pill">
           <span class="live-anim"></span>
           <span id="live-text">остановлено</span>
@@ -416,8 +409,8 @@
         <p>Свайпайте влево или вправо по шкале — стрелка остаётся по центру, а шкала движется под неё.</p>
       </details>
       <details>
-        <summary>Как редактировать и удалять записи?</summary>
-        <p>В «Моей записи» доступны «Изменить», «Удалить», чекбоксы для «Удалить выбранные» и «Очистить всё».</p>
+        <summary>Откуда берутся станции FM?</summary>
+        <p>Сначала подгружается кэш radio90_fm из localStorage, а в фоне выполняется автопоиск российских станций MY через Radio Browser API.</p>
       </details>
     </div>
 
@@ -460,16 +453,26 @@
 (() => {
   const STATIONS = {
     FM: [
-      { freq: 89.0, name: 'Маруся' },
-      { freq: 95.4, name: 'Ретро FM' },
-      { freq: 101.7, name: 'Серебряный эфир' },
-      { freq: 105.4, name: 'Волна 90' }
+      { freq: 91.0, name: 'Groove Salad', url: 'https://ice1.somafm.com/groovesalad-128-mp3' },
+      { freq: 96.5, name: 'Drone Zone', url: 'https://ice1.somafm.com/dronezone-128-mp3' },
+      { freq: 101.0, name: 'Indie Pop', url: 'https://ice1.somafm.com/indiepop-128-mp3' },
+      { freq: 105.5, name: 'Radio Paradise', url: 'https://stream.radioparadise.com/mp3-128' }
     ],
     AM: [
-      { freq: 612, name: 'Маяк 612' },
-      { freq: 945, name: 'Дальний эфир' }
+      { freq: 700, name: 'Secret Agent', url: 'https://ice1.somafm.com/secretagent-128-mp3' },
+      { freq: 1050, name: 'Lush', url: 'https://ice1.somafm.com/lush-128-mp3' },
+      { freq: 1400, name: 'DEF CON Radio', url: 'https://ice1.somafm.com/defcon-128-mp3' }
     ]
   };
+
+  try {
+    const savedFM = JSON.parse(localStorage.getItem('radio90_fm') || 'null');
+    if (Array.isArray(savedFM) && savedFM.length) {
+      STATIONS.FM = savedFM.map(item => Array.isArray(item)
+        ? { freq: Number(item[0]), name: String(item[1]), url: String(item[2] || '') }
+        : item);
+    }
+  } catch (_) {}
 
   const ERAS = [
     { id: '90s', name: '90-е', svg: '<rect x="3" y="6" width="18" height="12" rx="2"/><circle cx="16" cy="12" r="2.6"/><line x1="6" y1="10" x2="11" y2="10"/><line x1="6" y1="14" x2="11" y2="14"/>' },
@@ -510,18 +513,21 @@
     glowMode: 'aura'
   };
 
-  let favorites = JSON.parse(localStorage.getItem('radio90_fav_list') || '[{"band":"FM","freq":89.0,"name":"Маруся"}]');
+  let favorites = JSON.parse(localStorage.getItem('radio90_fav_list') || '[{"band":"FM","freq":91.0,"name":"Groove Salad","url":"https://ice1.somafm.com/groovesalad-128-mp3"}]');
   let records = JSON.parse(localStorage.getItem('radio90_records_meta') || '[]');
   let selectedRecIds = new Set();
-  let recChunks = [], mediaRecorder = null, recStartedAt = 0;
+  let recChunks = [], mediaRecorder = null, recStartedAt = 0, streamAbort = null;
+  let streamNote = '';
+
+  const streamAudio = new Audio();
+  streamAudio.preload = 'none';
+  let activeStreamUrl = '';
 
   let staticOn = true, staticVolume = 0.35;
   let radioCtx = null, staticGain = null, bandpass = null, whistleOsc = null;
 
-  // Надёжный тактильный эффект прожатия для iOS/Android/Desktop
   function bindPressFeedback(root = document) {
-    const pressTargets = root.querySelectorAll('.retro-btn, .heart-btn');
-    pressTargets.forEach(el => {
+    root.querySelectorAll('.retro-btn, .heart-btn').forEach(el => {
       if (el.dataset.pressBound) return;
       el.dataset.pressBound = '1';
       const release = () => el.classList.remove('is-pressed');
@@ -555,6 +561,42 @@
     noise.start(); whistleOsc.start();
   }
 
+  function setStreamNote(msg) {
+    streamNote = msg;
+    const el = document.getElementById('gesture-caption');
+    el.textContent = msg || 'Свайп влево / вправо — переключение станции';
+    if (msg) {
+      clearTimeout(setStreamNote._t);
+      setStreamNote._t = setTimeout(() => { streamNote = ''; el.textContent = 'Свайп влево / вправо — переключение станции'; }, 3800);
+    }
+  }
+
+  function syncStreamAudio() {
+    const st = currentStation();
+    streamAudio.volume = state.volume / 100;
+    if (!state.playing || !st.url) {
+      activeStreamUrl = '';
+      streamAudio.pause();
+      return;
+    }
+    if (activeStreamUrl !== st.url) {
+      activeStreamUrl = st.url;
+      streamAudio.src = st.url;
+      streamAudio.play().catch(err => {
+        if (err && err.name !== 'AbortError') {
+          activeStreamUrl = '';
+          setStreamNote(navigator.onLine ? 'Поток недоступен — слышны помехи' : 'Нет сети — слышны помехи');
+        }
+      });
+    }
+  }
+
+  streamAudio.addEventListener('error', () => {
+    if (!activeStreamUrl) return;
+    activeStreamUrl = '';
+    setStreamNote(navigator.onLine ? 'Ошибка потока — слышны помехи' : 'Нет сети');
+  });
+
   function updateStaticAudio() {
     const btn = document.getElementById('toggle-static');
     const wrap = document.getElementById('static-vol-wrap');
@@ -566,7 +608,9 @@
     document.getElementById('static-status').textContent = staticOn ? 'Активны при переключении' : 'Отключены';
     if (!radioCtx || !staticGain) return;
     if (!state.playing || !staticOn) { staticGain.gain.setTargetAtTime(0, radioCtx.currentTime, 0.04); return; }
-    staticGain.gain.setTargetAtTime(staticVolume * 0.25 * (state.volume / 100), radioCtx.currentTime, 0.05);
+    const hasStream = Boolean(currentStation().url && activeStreamUrl);
+    const mult = hasStream ? 0.14 : 0.42;
+    staticGain.gain.setTargetAtTime(staticVolume * mult * (state.volume / 100), radioCtx.currentTime, 0.05);
   }
 
   ['dots-top', 'dots-bottom'].forEach(id => {
@@ -599,10 +643,9 @@
   function updateStationUI() {
     const list = STATIONS[state.band];
     const st = currentStation();
-    document.getElementById('freq-display').textContent = state.band === 'FM' ? st.freq.toFixed(1) : String(st.freq);
+    document.getElementById('freq-display').textContent = state.band === 'FM' ? Number(st.freq).toFixed(1) : String(Math.round(st.freq));
     const norm = list.length > 1 ? state.stationIdx / (list.length - 1) : 0.5;
-    const shiftPercent = (0.5 - norm) * 44;
-    document.getElementById('scale-track').style.transform = `translateX(calc(-50% + ${shiftPercent}%))`;
+    document.getElementById('scale-track').style.transform = `translateX(calc(-50% + ${(0.5 - norm) * 44}%))`;
     document.getElementById('station-title').textContent = st.name;
 
     const pill = document.getElementById('live-pill');
@@ -610,6 +653,7 @@
     pill.classList.toggle('on', state.playing);
     txt.textContent = state.playing ? 'прямой эфир' : 'остановлено';
     document.getElementById('heart-btn').classList.toggle('active', isFav(st));
+    syncStreamAudio();
     updateStaticAudio();
   }
 
@@ -629,12 +673,23 @@
       btn.className = 'retro-btn deck-btn' + (b.span ? ' span-full' : '') + (state.hiddenIds.includes(b.id) ? ' hidden-btn' : '') + (b.isRec && state.recording ? ' recording' : '');
       btn.innerHTML = b.isRec ? '<span class="rec-dot"></span><span>Запись</span>' : `<span>${b.glyph}</span><span>${b.label}</span>`;
       btn.addEventListener('click', () => {
-        if (b.id === 'play') { initStaticEngine(); if (radioCtx.state === 'suspended') radioCtx.resume(); state.playing = true; updateStationUI(); }
-        else if (b.id === 'stop' || b.id === 'pause') { state.playing = false; updateStationUI(); }
-        else if (b.id === 'prev') stepStation(-1);
-        else if (b.id === 'next') stepStation(1);
-        else if (b.id === 'rec') toggleRecording();
-        else if (b.id === 'library') openRecordsModal();
+        if (b.id === 'play') {
+          initStaticEngine();
+          if (radioCtx.state === 'suspended') radioCtx.resume();
+          state.playing = true;
+          updateStationUI();
+        } else if (b.id === 'stop' || b.id === 'pause') {
+          state.playing = false;
+          updateStationUI();
+        } else if (b.id === 'prev') {
+          stepStation(-1);
+        } else if (b.id === 'next') {
+          stepStation(1);
+        } else if (b.id === 'rec') {
+          toggleRecording();
+        } else if (b.id === 'library') {
+          openRecordsModal();
+        }
       });
       grid.appendChild(btn);
     });
@@ -681,33 +736,44 @@
     localStorage.setItem('radio90_records_meta', JSON.stringify(records.map(({ url: _u, ...rest }) => rest)));
   }
 
-  function toggleRecording() {
+  async function toggleRecording() {
     if (!state.recording) {
-      state.recording = true; recStartedAt = Date.now(); recChunks = [];
+      const st = currentStation();
+      state.recording = true;
+      recStartedAt = Date.now();
+      recChunks = [];
+      renderDeck();
+      streamAbort = new AbortController();
+      const timer = setTimeout(() => streamAbort.abort(), 60000);
       try {
-        const AC = window.AudioContext || window.webkitAudioContext;
-        const ctx = new AC(), dest = ctx.createMediaStreamDestination(), osc = ctx.createOscillator(), g = ctx.createGain();
-        osc.frequency.value = 440; g.gain.value = 0.015;
-        osc.connect(g); g.connect(dest); osc.start();
-        mediaRecorder = new MediaRecorder(dest.stream);
-        mediaRecorder.ondataavailable = e => e.data.size && recChunks.push(e.data);
-        mediaRecorder.onstop = () => {
-          const blob = new Blob(recChunks, { type: mediaRecorder.mimeType || 'audio/webm' });
-          const st = currentStation();
-          records.unshift({ id: String(Date.now()), title: st.name, date: new Date(recStartedAt).toLocaleString('ru-RU'), size: blob.size, url: URL.createObjectURL(blob) });
-          persistRecordsMeta(); osc.stop(); ctx.close().catch(() => {});
-        };
-        mediaRecorder.start();
-      } catch (_) {
-        const st = currentStation();
-        records.unshift({ id: String(Date.now()), title: st.name, date: new Date(recStartedAt).toLocaleString('ru-RU'), size: 4096, url: '' });
-        persistRecordsMeta();
-      }
-    } else {
+        if (!st.url) throw new Error('no-url');
+        const res = await fetch(st.url, { signal: streamAbort.signal, cache: 'no-store' });
+        const reader = res.body.getReader();
+        for (;;) {
+          const { done, value } = await reader.read();
+          if (done) break;
+          recChunks.push(value);
+        }
+      } catch (_) {}
+      clearTimeout(timer);
+      const blob = new Blob(recChunks, { type: 'audio/mpeg' });
+      records.unshift({
+        id: String(Date.now()),
+        title: st.name,
+        date: new Date(recStartedAt).toLocaleString('ru-RU'),
+        size: blob.size || 4096,
+        url: blob.size ? URL.createObjectURL(blob) : ''
+      });
+      persistRecordsMeta();
       state.recording = false;
-      if (mediaRecorder && mediaRecorder.state !== 'inactive') mediaRecorder.stop();
+      streamAbort = null;
+      renderDeck();
+      setStreamNote('Фрагмент добавлен в «Моя запись»');
+    } else {
+      if (streamAbort) streamAbort.abort();
+      state.recording = false;
+      renderDeck();
     }
-    renderDeck();
   }
 
   function openRecordsModal() {
@@ -728,7 +794,7 @@
         <div class="rec-meta">${r.date} • ${formatBytes(r.size)}</div>
         <div class="rec-actions">
           <button type="button" class="retro-btn setting-btn" data-act="ren">Изменить</button>
-          <a class="retro-btn setting-btn" style="text-decoration:none;" href="${r.url || '#'}" download="radio90-${r.id}.webm">Скачать</a>
+          <a class="retro-btn setting-btn" style="text-decoration:none;" href="${r.url || '#'}" download="radio90-${r.id}.mp3">Скачать</a>
           <button type="button" class="retro-btn setting-btn" data-act="del">Удалить</button>
         </div>`;
       card.querySelector('[data-sel]').addEventListener('change', e => {
@@ -799,7 +865,9 @@
 
   document.getElementById('heart-btn').addEventListener('click', () => {
     const st = currentStation();
-    favorites = isFav(st) ? favorites.filter(f => !(f.band === state.band && f.name === st.name)) : [{ band: state.band, freq: st.freq, name: st.name }, ...favorites];
+    favorites = isFav(st)
+      ? favorites.filter(f => !(f.band === state.band && f.name === st.name))
+      : [{ band: state.band, freq: st.freq, name: st.name, url: st.url || '' }, ...favorites];
     localStorage.setItem('radio90_fav_list', JSON.stringify(favorites));
     updateStationUI();
   });
@@ -841,6 +909,7 @@
     document.querySelector('.knob').style.transform = `rotate(${-135 + (state.volume / 100) * 270}deg)`;
     document.getElementById('vol-label').textContent = `ГРОМКОСТЬ ${state.volume}%`;
     document.getElementById('vol-slider').value = state.volume; document.getElementById('vol-slider-val').textContent = `${state.volume}%`;
+    streamAudio.volume = state.volume / 100;
     updateStaticAudio();
   }
   const knob = document.getElementById('vol-knob');
@@ -867,6 +936,35 @@
   document.getElementById('open-favs').addEventListener('click', openFavsModal);
   document.getElementById('close-favs').addEventListener('click', () => document.getElementById('favs-modal').classList.remove('open'));
   document.getElementById('close-records').addEventListener('click', () => document.getElementById('records-modal').classList.remove('open'));
+
+  // Автопоиск российских станций MY из main с кэшированием в localStorage
+  const MY = [
+    ['Маруся', 'Marusya'], ['Ретро FM', 'Retro FM'], ['Вести ФМ', 'Вести FM', 'Vesti FM'],
+    ['Русское Радио', 'Russkoe Radio'], ['Дорожное', 'Dorognoe'], ['Новое Радио', 'Novoe Radio'],
+    ['Европа Плюс', 'Europa Plus'], ['Рекорд', 'Radio Record'], ['Маяк', 'Mayak'],
+    ['Монте', 'Monte Carlo'], ['Детское радио', 'Detskoe Radio', 'Детское'],
+    ['Серебряный дождь', 'Silver Rain', 'Серебряный Дождь']
+  ];
+  async function findStation(names) {
+    for (const n of names) {
+      try {
+        const q = new URLSearchParams({ name: n, countrycode: 'RU', is_https: 'true', hidebroken: 'true', order: 'clickcount', reverse: 'true', limit: 10 });
+        const list = await (await fetch('https://de1.api.radio-browser.info/json/stations/search?' + q)).json();
+        const s = list.find(x => !x.hls && ['MP3', 'AAC', 'AAC+'].includes(x.codec));
+        if (s) return { freq: 89, name: names[0], url: s.url_resolved };
+      } catch (_) {}
+    }
+    return null;
+  }
+  Promise.all(MY.map(findStation)).then(res => {
+    const found = res.filter(Boolean).map((s, i) => ({ freq: +(89 + i * 1.6).toFixed(1), name: s.name, url: s.url }));
+    if (found.length) {
+      STATIONS.FM = found;
+      state.stationIdx = 0;
+      try { localStorage.setItem('radio90_fm', JSON.stringify(found)); } catch (_) {}
+      if (state.band === 'FM') updateStationUI();
+    }
+  });
 
   bindPressFeedback();
   setVolume(70);
