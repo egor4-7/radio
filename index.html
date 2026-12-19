@@ -12,8 +12,8 @@
     --glow-intensity: 0.72;
     --btn-scale: 1;
     --panel-bg: #3c3a38;
-    --panel-shade: #252321;
-    --panel-border: rgba(255, 255, 255, 0.16);
+    --panel-shade: #23211f;
+    --panel-border: rgba(255, 255, 255, 0.18);
     --lcd-bg: #26222e;
     --muted: #b8b2a8;
     --rec: #d83a2b;
@@ -23,9 +23,9 @@
   body {
     min-height: 100dvh;
     background:
-      radial-gradient(circle at 50% 18%, rgba(var(--glow-rgb), calc(var(--glow-intensity) * 0.24)), transparent 60%),
+      radial-gradient(circle at 50% 18%, rgba(var(--glow-rgb), calc(var(--glow-intensity) * 0.25)), transparent 60%),
       repeating-linear-gradient(90deg, rgba(255,255,255,0.025) 0 2px, transparent 2px 6px),
-      linear-gradient(180deg, #9a968e 0%, #78746d 100%);
+      linear-gradient(180deg, #9a968e 0%, #75716a 100%);
     color: #f4f1ec;
     font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
     display: flex; justify-content: center; padding: 12px;
@@ -35,46 +35,48 @@
   body.glow-rainbow .dial-glow { animation: rainbowShift 6s linear infinite; }
   @keyframes rainbowShift { 0% { filter: hue-rotate(0deg); } 100% { filter: hue-rotate(360deg); } }
 
-  body[data-era="90s"] { --panel-bg: #3f3d3b; --panel-shade: #242220; --lcd-bg: #26222e; }
-  body[data-era="70s"] { --panel-bg: #54321d; --panel-shade: #29160b; --lcd-bg: #241710; --glow-color: #f5a638; --glow-rgb: 245, 166, 56; }
-  body[data-era="80s"] { --panel-bg: #212b33; --panel-shade: #10161b; --lcd-bg: #111b22; --glow-color: #36d6c3; --glow-rgb: 54, 214, 195; }
-  body[data-era="pocket"] { --panel-bg: #dcd6ca; --panel-shade: #b4aca0; --lcd-bg: #252b25; --glow-color: #e06d2b; --glow-rgb: 224, 109, 43; }
+  body[data-era="90s"] { --panel-bg: #3f3d3b; --panel-shade: #22201e; --lcd-bg: #26222e; }
+  body[data-era="70s"] { --panel-bg: #54321d; --panel-shade: #26140a; --lcd-bg: #241710; --glow-color: #f5a638; --glow-rgb: 245, 166, 56; }
+  body[data-era="80s"] { --panel-bg: #212b33; --panel-shade: #0e1419; --lcd-bg: #111b22; --glow-color: #36d6c3; --glow-rgb: 54, 214, 195; }
+  body[data-era="pocket"] { --panel-bg: #dcd6ca; --panel-shade: #ada598; --lcd-bg: #252b25; --glow-color: #e06d2b; --glow-rgb: 224, 109, 43; }
 
   .radio-shell {
     width: 100%; max-width: 440px;
     background:
-      linear-gradient(165deg, rgba(255,255,255,0.12) 0%, transparent 28%, rgba(0,0,0,0.28) 100%),
+      linear-gradient(165deg, rgba(255,255,255,0.15) 0%, transparent 28%, rgba(0,0,0,0.34) 100%),
       linear-gradient(180deg, var(--panel-bg), var(--panel-shade));
     border: 1px solid var(--panel-border);
     border-radius: 30px;
     padding: 14px;
     display: flex; flex-direction: column; gap: 14px;
     box-shadow:
-      0 26px 56px rgba(0,0,0,0.46),
-      inset 0 1px 1px rgba(255,255,255,0.22),
-      inset 0 -3px 8px rgba(0,0,0,0.45);
+      0 28px 60px rgba(0,0,0,0.52),
+      0 8px 18px rgba(0,0,0,0.32),
+      inset 0 1.5px 1px rgba(255,255,255,0.26),
+      inset 0 -4px 10px rgba(0,0,0,0.52);
   }
 
   .speaker-dots { display: grid; grid-template-columns: repeat(22, 1fr); gap: 5px; padding: 2px 6px; }
   .speaker-dots span {
     width: 5px; height: 5px; border-radius: 50%;
-    background: radial-gradient(circle at 30% 30%, rgba(0,0,0,0.85), rgba(255,255,255,0.12));
+    background: radial-gradient(circle at 30% 30%, rgba(0,0,0,0.9), rgba(255,255,255,0.14));
     justify-self: center;
   }
 
   .dial-card {
     position: relative;
     background:
-      linear-gradient(180deg, rgba(255,255,255,0.14) 0%, rgba(255,255,255,0.02) 22%, transparent 45%),
+      linear-gradient(180deg, rgba(255,255,255,0.16) 0%, rgba(255,255,255,0.02) 24%, transparent 50%),
       linear-gradient(180deg, #3c3747 0%, var(--lcd-bg) 100%);
     border-radius: 22px;
     padding: 18px 16px 14px;
-    border: 1px solid rgba(255,255,255,0.16);
-    box-shadow: inset 0 4px 16px rgba(0,0,0,0.55), 0 1px 0 rgba(255,255,255,0.08);
+    border: 1px solid rgba(255,255,255,0.18);
+    box-shadow: inset 0 6px 18px rgba(0,0,0,0.62), 0 2px 0 rgba(255,255,255,0.08);
     overflow: hidden;
     touch-action: pan-y;
-    cursor: ew-resize;
+    cursor: grab;
   }
+  .dial-card:active { cursor: grabbing; }
   .dial-glow {
     position: absolute; inset: -24px; pointer-events: none;
     background: radial-gradient(circle at 50% 52%, rgba(var(--glow-rgb), calc(var(--glow-intensity) * 0.46)), transparent 68%);
@@ -84,26 +86,36 @@
     letter-spacing: -0.02em; font-variant-numeric: tabular-nums; margin-bottom: 10px;
     text-shadow: 0 0 calc(18px * var(--glow-intensity)) rgba(var(--glow-rgb), 0.45);
   }
-  .scale-box { position: relative; height: 76px; margin-bottom: 8px; }
-  .scale-ticks { position: absolute; inset: 12px 0 0; display: flex; justify-content: space-between; }
+  .scale-box { position: relative; height: 78px; margin-bottom: 8px; overflow: hidden; }
+  .scale-track {
+    position: relative; width: 220%; height: 100%; left: 50%;
+    transform: translateX(-50%);
+    transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .scale-ticks { position: absolute; inset: 12px 0 0; display: flex; justify-content: space-between; padding: 0 8%; }
   .tick { width: 2px; height: 18px; background: rgba(255,255,255,0.28); border-radius: 1px; }
-  .tick.tall { height: 38px; background: rgba(255,255,255,0.72); }
-  .scale-labels { position: absolute; left: 8%; right: 8%; bottom: 2px; display: flex; justify-content: space-between; font-size: 16px; color: rgba(255,255,255,0.78); }
+  .tick.tall { height: 38px; background: rgba(255,255,255,0.75); }
+  .scale-labels {
+    position: absolute; left: 8%; right: 8%; bottom: 2px;
+    display: flex; justify-content: space-between; font-size: 16px; color: rgba(255,255,255,0.8);
+    font-variant-numeric: tabular-nums;
+  }
+  /* Стрелка всегда остаётся по центру */
   .needle {
     position: absolute; top: 0; bottom: 0; width: 4px; left: 50%; transform: translateX(-50%);
-    background: var(--glow-color); border-radius: 999px;
+    background: var(--glow-color); border-radius: 999px; pointer-events: none; z-index: 2;
     box-shadow: 0 0 calc(18px * var(--glow-intensity)) var(--glow-color);
-    transition: left 0.24s cubic-bezier(0.22, 1, 0.36, 1);
   }
   .gesture-caption {
-    position: relative; text-align: center; font-size: 11px; color: rgba(255,255,255,0.62);
+    position: relative; text-align: center; font-size: 11px; color: rgba(255,255,255,0.65);
     letter-spacing: 0.04em; margin-top: 4px;
   }
 
   .station-bar {
     position: relative; margin-top: 10px;
-    background: rgba(15, 13, 18, 0.45); border: 1px solid rgba(255,255,255,0.09); border-radius: 14px;
+    background: rgba(15, 13, 18, 0.52); border: 1px solid rgba(255,255,255,0.1); border-radius: 14px;
     padding: 10px 12px; display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    box-shadow: inset 0 2px 6px rgba(0,0,0,0.45);
   }
   .station-left { display: flex; align-items: center; gap: 8px; min-width: 0; flex-wrap: wrap; }
   .station-title { font-size: 15px; font-weight: 700; white-space: nowrap; }
@@ -119,22 +131,39 @@
     background: #38e07a; box-shadow: 0 0 10px #38e07a; animation: livePulse 1.15s ease-in-out infinite;
   }
   @keyframes livePulse { 0%, 100% { transform: scale(0.9); opacity: 0.8; } 50% { transform: scale(1.35); opacity: 1; } }
+
   .heart-btn {
-    width: 34px; height: 34px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.14);
-    background: rgba(255,255,255,0.06); display: grid; place-items: center; cursor: pointer; flex-shrink: 0;
+    width: 36px; height: 36px; border-radius: 11px; border: 1px solid rgba(255,255,255,0.2);
+    background: linear-gradient(180deg, rgba(255,255,255,0.12), rgba(0,0,0,0.25));
+    display: grid; place-items: center; cursor: pointer; flex-shrink: 0;
+    box-shadow: 0 4px 8px rgba(0,0,0,0.35), inset 0 1px 0 rgba(255,255,255,0.18);
+    transition: transform 0.1s ease, box-shadow 0.1s ease;
   }
+  .heart-btn:active { transform: translateY(2px) scale(0.96); box-shadow: 0 1px 3px rgba(0,0,0,0.45); }
   .heart-btn svg { width: 18px; height: 18px; fill: #7f7d7a; transition: fill 0.18s ease, transform 0.18s ease; }
   .heart-btn.active svg { fill: #e53935; transform: scale(1.08); }
 
+  /* Объёмные белые кнопки 90-х */
+  .retro-btn {
+    border: 1px solid rgba(255,255,255,0.58);
+    background: linear-gradient(180deg, #fcfaf6 0%, #e5e0d6 68%, #cfc9be 100%);
+    color: #1f1c19; cursor: pointer;
+    box-shadow:
+      0 7px 14px rgba(0,0,0,0.38),
+      0 2px 0 #8d877d,
+      inset 0 1.5px 0 rgba(255,255,255,0.95);
+    transition: transform 0.09s ease, box-shadow 0.09s ease, filter 0.12s ease;
+  }
+  .retro-btn:active, .retro-btn.pressed {
+    transform: translateY(3px) scale(0.985);
+    box-shadow:
+      0 2px 5px rgba(0,0,0,0.45),
+      0 0 0 #8d877d,
+      inset 0 3px 7px rgba(0,0,0,0.24);
+  }
+
   .controls-row { display: grid; grid-template-columns: auto auto 1fr; align-items: center; gap: 10px; padding: 2px 2px; }
   .left-stack { display: flex; flex-direction: column; gap: 8px; }
-  .icon-tile, .band-btn {
-    border: 1px solid rgba(255,255,255,0.45);
-    background: linear-gradient(180deg, #faf8f4 0%, #dcd7cd 100%);
-    color: #221f1c; cursor: pointer;
-    box-shadow: 0 6px 14px rgba(0,0,0,0.34), inset 0 1px 0 rgba(255,255,255,0.9);
-  }
-  .icon-tile:active, .band-btn:active, .deck-btn:active { transform: translateY(2px); }
   .icon-tile {
     width: 92px; height: 48px; border-radius: 14px;
     display: flex; align-items: center; justify-content: center; gap: 6px; font-size: 12px; font-weight: 800;
@@ -142,29 +171,37 @@
   .icon-tile svg { width: 18px; height: 18px; flex-shrink: 0; }
   .band-stack { display: flex; flex-direction: column; gap: 8px; }
   .band-btn {
-    width: 66px; height: 50px; border-radius: 14px; font-weight: 800; font-size: 15px;
-    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+    width: 66px; height: 52px; border-radius: 14px; font-weight: 800; font-size: 15px;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
   }
-  .band-btn .led { width: 8px; height: 8px; border-radius: 50%; background: #c2bcb2; }
-  .band-btn.active .led { background: var(--glow-color); box-shadow: 0 0 10px var(--glow-color); }
+  .led-dot {
+    width: 10px; height: 10px; border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #d8d4cc, #8d8981);
+    box-shadow: inset 0 1px 2px rgba(0,0,0,0.35);
+    transition: 0.16s ease;
+  }
+  .led-dot.on {
+    background: radial-gradient(circle at 35% 30%, #fff, var(--glow-color));
+    box-shadow: 0 0 10px var(--glow-color), 0 0 16px rgba(var(--glow-rgb), 0.7);
+  }
 
   .knob-wrap { display: flex; flex-direction: column; align-items: center; gap: 6px; }
   .knob {
     position: relative; width: 126px; height: 126px; border-radius: 50%;
     background:
-      conic-gradient(from 0deg, rgba(255,255,255,0.28), rgba(0,0,0,0.35), rgba(255,255,255,0.2)),
-      radial-gradient(circle at 35% 30%, #ffffff, #b9b5ae 70%, #86827b);
+      conic-gradient(from 0deg, rgba(255,255,255,0.32), rgba(0,0,0,0.38), rgba(255,255,255,0.22)),
+      radial-gradient(circle at 35% 30%, #ffffff, #b9b5ae 70%, #827e77);
     border: 6px solid #4d4b48;
-    box-shadow: 0 12px 24px rgba(0,0,0,0.42), inset 0 0 0 6px #d6d2ca;
+    box-shadow: 0 14px 26px rgba(0,0,0,0.46), inset 0 0 0 6px #d6d2ca;
     cursor: ns-resize; touch-action: none;
   }
   .knob-marker { position: absolute; top: 13px; left: 50%; width: 7px; height: 22px; transform: translateX(-50%); border-radius: 999px; background: var(--glow-color); }
   .knob-label { font-size: 11px; font-weight: 800; letter-spacing: 0.08em; color: #f4f1ec; }
 
   .deck-panel {
-    background: rgba(20, 18, 24, 0.78);
-    border: 1px solid rgba(255,255,255,0.08);
-    box-shadow: inset 0 3px 12px rgba(0,0,0,0.5);
+    background: rgba(18, 16, 22, 0.82);
+    border: 1px solid rgba(255,255,255,0.09);
+    box-shadow: inset 0 4px 14px rgba(0,0,0,0.58);
     border-radius: 22px; padding: 12px;
   }
   .deck-grid {
@@ -174,12 +211,10 @@
   }
   .deck-btn {
     min-height: calc(64px * var(--btn-scale) * var(--deck-density, 1));
-    border-radius: 16px; border: 1px solid rgba(255,255,255,0.42);
-    background: linear-gradient(180deg, #faf8f4 0%, #dcd7cd 100%); color: #1f1c19;
+    border-radius: 16px;
     font-size: calc(13px * var(--deck-density, 1)); font-weight: 700;
     display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
-    cursor: pointer; padding: 6px; min-width: 0;
-    box-shadow: 0 4px 10px rgba(0,0,0,0.32), inset 0 1px 0 rgba(255,255,255,0.85);
+    padding: 6px; min-width: 0;
   }
   .deck-btn span:last-child { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
   .deck-btn.span-full { grid-column: 1 / -1; }
@@ -188,40 +223,72 @@
   .deck-btn.recording .rec-dot { animation: pulse 0.9s infinite alternate; }
   @keyframes pulse { from { transform: scale(1); } to { transform: scale(1.3); } }
 
-  .modal { position: fixed; inset: 0; background: rgba(0,0,0,0.68); display: none; align-items: flex-end; justify-content: center; padding: 12px; z-index: 50; }
+  /* Поля и ползунки («полинки») в стиле 90-х */
+  .retro-range {
+    -webkit-appearance: none; appearance: none; width: 100%; height: 14px;
+    border-radius: 999px;
+    background:
+      repeating-linear-gradient(90deg, rgba(255,255,255,0.08) 0 2px, transparent 2px 10px),
+      linear-gradient(180deg, #121014 0%, #2a262c 100%);
+    border: 1px solid rgba(255,255,255,0.22);
+    box-shadow: inset 0 3px 6px rgba(0,0,0,0.75), 0 1px 0 rgba(255,255,255,0.12);
+    outline: none; cursor: pointer;
+  }
+  .retro-range::-webkit-slider-thumb {
+    -webkit-appearance: none; appearance: none;
+    width: 28px; height: 22px; border-radius: 7px;
+    background: linear-gradient(180deg, #fcfaf6 0%, #d4cec3 100%);
+    border: 1px solid rgba(255,255,255,0.75);
+    box-shadow: 0 3px 7px rgba(0,0,0,0.55), inset 0 1px 0 #fff;
+  }
+  .retro-range:disabled { opacity: 0.4; cursor: not-allowed; }
+
+  .modal { position: fixed; inset: 0; background: rgba(0,0,0,0.72); display: none; align-items: flex-end; justify-content: center; padding: 12px; z-index: 50; }
   .modal.open { display: flex; }
   .sheet {
     width: 100%; max-width: 460px; max-height: 85dvh; overflow-y: auto;
-    background: #231f1d; border: 1px solid var(--panel-border); border-radius: 22px;
+    background: linear-gradient(180deg, #2b2623 0%, #1d1917 100%);
+    border: 1px solid var(--panel-border); border-radius: 24px;
     padding: 16px; display: flex; flex-direction: column; gap: 14px; color: #f4f1ec;
+    box-shadow: 0 24px 54px rgba(0,0,0,0.6), inset 0 1px 0 rgba(255,255,255,0.14);
   }
   .sheet-head { display: flex; justify-content: space-between; align-items: center; }
-  .close-btn { border: none; background: rgba(255,255,255,0.12); color: #fff; width: 32px; height: 32px; border-radius: 50%; cursor: pointer; font-weight: 800; }
+  .close-btn { border: none; background: rgba(255,255,255,0.14); color: #fff; width: 32px; height: 32px; border-radius: 50%; cursor: pointer; font-weight: 800; }
   .sec { font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); margin-bottom: 6px; }
   .era-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
   .era-card {
-    border: 1px solid var(--panel-border); background: rgba(255,255,255,0.05); color: #fff;
-    border-radius: 14px; padding: 10px; display: flex; align-items: center; gap: 10px; cursor: pointer; text-align: left;
+    border-radius: 14px; padding: 10px; display: flex; align-items: center; gap: 10px; text-align: left; font-weight: 700; font-size: 13px;
   }
-  .era-card.active { border-color: var(--glow-color); background: rgba(var(--glow-rgb), 0.18); }
+  .era-card.active { outline: 2px solid var(--glow-color); }
   .swatch-row { display: flex; gap: 8px; flex-wrap: wrap; }
-  .swatch { width: 30px; height: 30px; border-radius: 50%; border: 2px solid transparent; cursor: pointer; }
-  .swatch.active { border-color: #fff; transform: scale(1.1); }
-  .btn-toggle-list { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; }
-  .mini-btn { padding: 8px 10px; border-radius: 10px; border: 1px solid var(--panel-border); background: rgba(255,255,255,0.06); color: #fff; font-size: 12px; font-weight: 700; cursor: pointer; }
-  .mini-btn.on { border-color: var(--glow-color); background: rgba(var(--glow-rgb), 0.2); }
-  .mini-btn.danger { border-color: rgba(216, 58, 43, 0.55); color: #ffb4ac; }
-  .tag-row { display: flex; align-items: center; justify-content: space-between; gap: 6px; padding: 6px 8px; border: 1px solid var(--panel-border); border-radius: 10px; background: rgba(255,255,255,0.04); margin-bottom: 6px; }
+  .swatch { width: 30px; height: 30px; border-radius: 50%; border: 2px solid rgba(255,255,255,0.35); cursor: pointer; box-shadow: 0 3px 8px rgba(0,0,0,0.4); }
+  .swatch.active { border-color: #fff; transform: scale(1.12); }
+
+  /* Кнопки внутри настроек в стиле белых кнопок FM/AM */
+  .setting-btn {
+    border-radius: 12px; padding: 9px 10px; font-size: 12px; font-weight: 800;
+    display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+  }
+  .setting-btn .led-dot { width: 8px; height: 8px; flex-shrink: 0; }
+  .btn-toggle-list { display: grid; grid-template-columns: repeat(2, 1fr); gap: 7px; }
+  .tag-row {
+    display: flex; align-items: center; justify-content: space-between; gap: 6px;
+    padding: 7px 9px; border: 1px solid var(--panel-border); border-radius: 12px;
+    background: rgba(0,0,0,0.28); margin-bottom: 6px;
+  }
   .rec-toolbar { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; justify-content: space-between; }
-  .rec-item { border: 1px solid var(--panel-border); border-radius: 14px; padding: 10px; background: rgba(255,255,255,0.04); display: flex; flex-direction: column; gap: 8px; }
+  .rec-item { border: 1px solid var(--panel-border); border-radius: 14px; padding: 10px; background: rgba(255,255,255,0.05); display: flex; flex-direction: column; gap: 8px; }
   .rec-top { display: flex; align-items: center; gap: 8px; }
   .rec-meta { font-size: 12px; color: var(--muted); }
   .rec-actions { display: flex; gap: 6px; flex-wrap: wrap; }
-  .faq details { border: 1px solid var(--panel-border); border-radius: 12px; padding: 8px 10px; margin-bottom: 6px; }
+  .faq details { border: 1px solid var(--panel-border); border-radius: 12px; padding: 8px 10px; margin-bottom: 6px; background: rgba(0,0,0,0.2); }
   .faq summary { font-size: 13px; font-weight: 700; cursor: pointer; }
   .faq p { font-size: 12px; color: var(--muted); margin-top: 6px; line-height: 1.45; }
   .links { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-  .links a { text-align: center; text-decoration: none; padding: 10px; border-radius: 12px; border: 1px solid var(--glow-color); color: #fff; font-weight: 700; font-size: 13px; background: rgba(var(--glow-rgb), 0.16); }
+  .links a {
+    text-align: center; text-decoration: none; padding: 10px; border-radius: 12px;
+    font-weight: 700; font-size: 13px;
+  }
 </style>
 </head>
 <body data-era="90s" class="glow-aura">
@@ -232,10 +299,12 @@
   <section class="dial-card" id="dial-card" aria-label="Шкала радио">
     <div class="dial-glow"></div>
     <div class="freq-display" id="freq-display">89.0</div>
+    <div class="needle" id="needle"></div>
     <div class="scale-box">
-      <div class="scale-ticks" id="scale-ticks"></div>
-      <div class="scale-labels"><span>88</span><span>90</span><span>92</span></div>
-      <div class="needle" id="needle"></div>
+      <div class="scale-track" id="scale-track">
+        <div class="scale-ticks" id="scale-ticks"></div>
+        <div class="scale-labels"><span>88</span><span>90</span><span>92</span></div>
+      </div>
     </div>
     <div class="gesture-caption">Свайп влево / вправо — переключение станции</div>
     <div class="station-bar">
@@ -254,21 +323,21 @@
 
   <section class="controls-row">
     <div class="left-stack">
-      <button type="button" class="icon-tile" id="open-settings" title="Настройки">
+      <button type="button" class="retro-btn icon-tile" id="open-settings" title="Настройки">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
           <circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
         </svg>
         <span>Настр.</span>
       </button>
-      <button type="button" class="icon-tile" id="open-favs" title="Избранное">
+      <button type="button" class="retro-btn icon-tile" id="open-favs" title="Избранное">
         <svg viewBox="0 0 24 24"><path fill="#e53935" d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
         <span>Избр.</span>
       </button>
     </div>
 
     <div class="band-stack">
-      <button type="button" class="band-btn active" id="btn-fm">FM<span class="led"></span></button>
-      <button type="button" class="band-btn" id="btn-am">AM<span class="led"></span></button>
+      <button type="button" class="retro-btn band-btn active" id="btn-fm">FM<span class="led-dot on"></span></button>
+      <button type="button" class="retro-btn band-btn" id="btn-am">AM<span class="led-dot"></span></button>
     </div>
 
     <div class="knob-wrap">
@@ -302,41 +371,41 @@
     <div>
       <div class="sec">Подсветка</div>
       <div style="display:flex; gap:6px; margin-bottom:8px;">
-        <button type="button" class="mini-btn" id="mode-normal">Обычная</button>
-        <button type="button" class="mini-btn on" id="mode-aura">Сияние</button>
-        <button type="button" class="mini-btn" id="mode-rainbow">Радуга</button>
+        <button type="button" class="retro-btn setting-btn" id="mode-normal" style="flex:1;"><span class="led-dot"></span>Обычная</button>
+        <button type="button" class="retro-btn setting-btn" id="mode-aura" style="flex:1;"><span class="led-dot on"></span>Сияние</button>
+        <button type="button" class="retro-btn setting-btn" id="mode-rainbow" style="flex:1;"><span class="led-dot"></span>Радуга</button>
       </div>
       <div class="swatch-row" id="swatch-row"></div>
       <label class="rec-meta" style="display:block; margin-top:8px;">Яркость подсветки: <span id="glow-val">72%</span></label>
-      <input type="range" id="glow-slider" min="10" max="100" value="72" style="width:100%; accent-color:var(--glow-color);">
+      <input type="range" class="retro-range" id="glow-slider" min="10" max="100" value="72">
     </div>
 
     <div>
       <div class="sec">Помехи эфира</div>
       <div style="display:flex; gap:8px; align-items:center; margin-bottom:8px;">
-        <button type="button" class="mini-btn on" id="toggle-static">Помехи: ВКЛ</button>
+        <button type="button" class="retro-btn setting-btn" id="toggle-static"><span class="led-dot on"></span>Помехи: ВКЛ</button>
         <span class="rec-meta" id="static-status">Активны при переключении</span>
       </div>
       <div id="static-vol-wrap">
         <label class="rec-meta" style="display:block;">Громкость помех: <span id="static-vol-val">35%</span></label>
-        <input type="range" id="static-vol-slider" min="0" max="100" value="35" style="width:100%; accent-color:var(--glow-color);">
+        <input type="range" class="retro-range" id="static-vol-slider" min="0" max="100" value="35">
       </div>
     </div>
 
     <div>
       <div class="sec">Размер кнопок и громкость</div>
       <label class="rec-meta">Размер кнопок: <span id="btn-scale-val">100%</span></label>
-      <input type="range" id="btn-scale-slider" min="75" max="115" value="100" style="width:100%; accent-color:var(--glow-color); margin-bottom:8px;">
+      <input type="range" class="retro-range" id="btn-scale-slider" min="75" max="115" value="100" style="margin-bottom:8px;">
       <label class="rec-meta">Громкость: <span id="vol-slider-val">70%</span></label>
-      <input type="range" id="vol-slider" min="0" max="100" value="70" style="width:100%; accent-color:var(--glow-color);">
+      <input type="range" class="retro-range" id="vol-slider" min="0" max="100" value="70">
     </div>
 
     <div>
       <div class="sec">7 нижних кнопок: скрыть / добавить теги</div>
       <div class="btn-toggle-list" id="btn-visibility-list" style="margin-bottom:8px;"></div>
       <div style="display:flex; gap:6px; margin-bottom:8px;">
-        <button type="button" class="mini-btn" id="add-extra-btn" style="flex:1;">+ Добавить тег</button>
-        <button type="button" class="mini-btn danger" id="clear-tags-btn">Удалить все теги</button>
+        <button type="button" class="retro-btn setting-btn" id="add-extra-btn" style="flex:1;">+ Добавить тег</button>
+        <button type="button" class="retro-btn setting-btn" id="clear-tags-btn">Удалить все</button>
       </div>
       <div id="custom-tags-list"></div>
     </div>
@@ -344,20 +413,20 @@
     <div class="faq">
       <div class="sec">Ответы на вопросы</div>
       <details open>
-        <summary>Как переключать станции без ползунка?</summary>
-        <p>Свайпайте влево или вправо по шкале приёмника — стрелка перейдёт к следующей станции.</p>
+        <summary>Как переключать станции?</summary>
+        <p>Свайпайте влево или вправо по шкале — стрелка остаётся по центру, а шкала движется под неё.</p>
       </details>
       <details>
         <summary>Как редактировать и удалять записи?</summary>
-        <p>В «Моей записи» доступны «Изменить», «Удалить», выбор галочками для «Удалить выбранные» и «Очистить всё».</p>
+        <p>В «Моей записи» доступны «Изменить», «Удалить», чекбоксы для «Удалить выбранные» и «Очистить всё».</p>
       </details>
     </div>
 
     <div>
       <div class="sec">Связь со мной</div>
       <div class="links">
-        <a href="https://t.me/egor23u" target="_blank" rel="noopener">Telegram @egor23u</a>
-        <a href="https://www.threads.net/@egor1999u" target="_blank" rel="noopener">Threads @egor1999u</a>
+        <a class="retro-btn" href="https://t.me/egor23u" target="_blank" rel="noopener">Telegram @egor23u</a>
+        <a class="retro-btn" href="https://www.threads.net/@egor1999u" target="_blank" rel="noopener">Threads @egor1999u</a>
       </div>
     </div>
   </div>
@@ -380,8 +449,8 @@
         <input type="checkbox" id="select-all-recs"> Выбрать все
       </label>
       <div class="rec-actions">
-        <button type="button" class="mini-btn danger" id="delete-selected-recs">Удалить выбранные</button>
-        <button type="button" class="mini-btn danger" id="clear-all-recs">Очистить всё</button>
+        <button type="button" class="retro-btn setting-btn" id="delete-selected-recs">Удалить выбранные</button>
+        <button type="button" class="retro-btn setting-btn" id="clear-all-recs">Очистить всё</button>
       </div>
     </div>
     <div id="records-list" style="display:flex; flex-direction:column; gap:8px;"></div>
@@ -438,7 +507,8 @@
     volume: 70,
     hiddenIds: [],
     tags: JSON.parse(localStorage.getItem('radio90_tags') || '[]'),
-    era: '90s'
+    era: '90s',
+    glowMode: 'aura'
   };
 
   let favorites = JSON.parse(localStorage.getItem('radio90_fav_list') || '[{"band":"FM","freq":89.0,"name":"Маруся"}]');
@@ -476,8 +546,8 @@
     const btn = document.getElementById('toggle-static');
     const wrap = document.getElementById('static-vol-wrap');
     const slider = document.getElementById('static-vol-slider');
-    btn.textContent = `Помехи: ${staticOn ? 'ВКЛ' : 'ВЫКЛ'}`;
-    btn.classList.toggle('on', staticOn);
+    btn.querySelector('.led-dot').classList.toggle('on', staticOn);
+    btn.lastChild.textContent = `Помехи: ${staticOn ? 'ВКЛ' : 'ВЫКЛ'}`;
     slider.disabled = !staticOn;
     wrap.style.opacity = staticOn ? '1' : '0.45';
     document.getElementById('static-status').textContent = staticOn ? 'Активны при переключении' : 'Отключены';
@@ -491,7 +561,7 @@
     for (let i = 0; i < 44; i++) el.appendChild(document.createElement('span'));
   });
   const ticksEl = document.getElementById('scale-ticks');
-  for (let i = 0; i < 33; i++) {
+  for (let i = 0; i < 49; i++) {
     const d = document.createElement('div');
     d.className = 'tick' + (i % 8 === 0 ? ' tall' : '');
     ticksEl.appendChild(d);
@@ -517,8 +587,9 @@
     const list = STATIONS[state.band];
     const st = currentStation();
     document.getElementById('freq-display').textContent = state.band === 'FM' ? st.freq.toFixed(1) : String(st.freq);
-    const pct = list.length > 1 ? (state.stationIdx / (list.length - 1)) * 84 + 8 : 50;
-    document.getElementById('needle').style.left = `${pct}%`;
+    const norm = list.length > 1 ? state.stationIdx / (list.length - 1) : 0.5;
+    const shiftPercent = (0.5 - norm) * 44;
+    document.getElementById('scale-track').style.transform = `translateX(calc(-50% + ${shiftPercent}%))`;
     document.getElementById('station-title').textContent = st.name;
 
     const pill = document.getElementById('live-pill');
@@ -542,7 +613,7 @@
     items.forEach(b => {
       const btn = document.createElement('button');
       btn.type = 'button';
-      btn.className = 'deck-btn' + (b.span ? ' span-full' : '') + (state.hiddenIds.includes(b.id) ? ' hidden-btn' : '') + (b.isRec && state.recording ? ' recording' : '');
+      btn.className = 'retro-btn deck-btn' + (b.span ? ' span-full' : '') + (state.hiddenIds.includes(b.id) ? ' hidden-btn' : '') + (b.isRec && state.recording ? ' recording' : '');
       btn.innerHTML = b.isRec ? '<span class="rec-dot"></span><span>Запись</span>' : `<span>${b.glyph}</span><span>${b.label}</span>`;
       btn.addEventListener('click', () => {
         if (b.id === 'play') { initStaticEngine(); if (radioCtx.state === 'suspended') radioCtx.resume(); state.playing = true; updateStationUI(); }
@@ -560,8 +631,8 @@
     BASE_BUTTONS.forEach(b => {
       const hidden = state.hiddenIds.includes(b.id);
       const t = document.createElement('button');
-      t.type = 'button'; t.className = 'mini-btn' + (!hidden ? ' on' : '');
-      t.textContent = `${hidden ? 'Показать' : 'Скрыть'}: ${b.label}`;
+      t.type = 'button'; t.className = 'retro-btn setting-btn';
+      t.innerHTML = `<span class="led-dot ${!hidden ? 'on' : ''}"></span><span>${b.label}</span>`;
       t.addEventListener('click', () => {
         state.hiddenIds = hidden ? state.hiddenIds.filter(x => x !== b.id) : [...state.hiddenIds, b.id];
         renderDeck();
@@ -574,7 +645,7 @@
     state.tags.forEach((tag, idx) => {
       const row = document.createElement('div');
       row.className = 'tag-row';
-      row.innerHTML = `<span style="font-size:12px;font-weight:700;">${tag.label}</span><div style="display:flex;gap:6px;"><button type="button" class="mini-btn" data-ren>Изменить</button><button type="button" class="mini-btn danger" data-del>Удалить</button></div>`;
+      row.innerHTML = `<span style="font-size:12px;font-weight:700;">${tag.label}</span><div style="display:flex;gap:6px;"><button type="button" class="retro-btn setting-btn" data-ren>Изменить</button><button type="button" class="retro-btn setting-btn" data-del>Удалить</button></div>`;
       row.querySelector('[data-ren]').addEventListener('click', () => {
         const next = prompt('Название тега:', tag.label);
         if (next && next.trim()) { state.tags[idx].label = next.trim().slice(0, 14); saveTags(); renderDeck(); }
@@ -601,16 +672,14 @@
       try {
         const AC = window.AudioContext || window.webkitAudioContext;
         const ctx = new AC(), dest = ctx.createMediaStreamDestination(), osc = ctx.createOscillator(), g = ctx.createGain();
-        osc.frequency.value = 440; g.gain.value = 0.015;
-        osc.connect(g); g.connect(dest); osc.start();
+        osc.frequency.value = 440; g.gain.value = 0.015; osc.connect(g); g.connect(dest); osc.start();
         mediaRecorder = new MediaRecorder(dest.stream);
         mediaRecorder.ondataavailable = e => e.data.size && recChunks.push(e.data);
         mediaRecorder.onstop = () => {
           const blob = new Blob(recChunks, { type: mediaRecorder.mimeType || 'audio/webm' });
           const st = currentStation();
           records.unshift({ id: String(Date.now()), title: st.name, date: new Date(recStartedAt).toLocaleString('ru-RU'), size: blob.size, url: URL.createObjectURL(blob) });
-          persistRecordsMeta();
-          osc.stop(); ctx.close().catch(() => {});
+          persistRecordsMeta(); osc.stop(); ctx.close().catch(() => {});
         };
         mediaRecorder.start();
       } catch (_) {
@@ -642,13 +711,12 @@
         </div>
         <div class="rec-meta">${r.date} • ${formatBytes(r.size)}</div>
         <div class="rec-actions">
-          <button type="button" class="mini-btn" data-act="ren">Изменить</button>
-          <a class="mini-btn" style="text-decoration:none;" href="${r.url || '#'}" download="radio90-${r.id}.webm">Скачать</a>
-          <button type="button" class="mini-btn danger" data-act="del">Удалить</button>
+          <button type="button" class="retro-btn setting-btn" data-act="ren">Изменить</button>
+          <a class="retro-btn setting-btn" style="text-decoration:none;" href="${r.url || '#'}" download="radio90-${r.id}.webm">Скачать</a>
+          <button type="button" class="retro-btn setting-btn" data-act="del">Удалить</button>
         </div>`;
       card.querySelector('[data-sel]').addEventListener('change', e => {
-        if (e.target.checked) selectedRecIds.add(r.id);
-        else selectedRecIds.delete(r.id);
+        if (e.target.checked) selectedRecIds.add(r.id); else selectedRecIds.delete(r.id);
         selectAll.checked = records.length > 0 && records.every(x => selectedRecIds.has(x.id));
       });
       card.querySelector('[data-act="ren"]').addEventListener('click', () => {
@@ -656,10 +724,7 @@
         if (n && n.trim()) { r.title = n.trim(); persistRecordsMeta(); openRecordsModal(); }
       });
       card.querySelector('[data-act="del"]').addEventListener('click', () => {
-        selectedRecIds.delete(r.id);
-        records.splice(i, 1);
-        persistRecordsMeta();
-        openRecordsModal();
+        selectedRecIds.delete(r.id); records.splice(i, 1); persistRecordsMeta(); openRecordsModal();
       });
       list.appendChild(card);
     });
@@ -667,25 +732,17 @@
   }
 
   document.getElementById('select-all-recs').addEventListener('change', e => {
-    if (e.target.checked) selectedRecIds = new Set(records.map(r => r.id));
-    else selectedRecIds.clear();
+    selectedRecIds = e.target.checked ? new Set(records.map(r => r.id)) : new Set();
     openRecordsModal();
   });
-
   document.getElementById('delete-selected-recs').addEventListener('click', () => {
     if (!selectedRecIds.size) return;
     records = records.filter(r => !selectedRecIds.has(r.id));
-    selectedRecIds.clear();
-    persistRecordsMeta();
-    openRecordsModal();
+    selectedRecIds.clear(); persistRecordsMeta(); openRecordsModal();
   });
-
   document.getElementById('clear-all-recs').addEventListener('click', () => {
     if (!records.length) return;
-    records = [];
-    selectedRecIds.clear();
-    persistRecordsMeta();
-    openRecordsModal();
+    records = []; selectedRecIds.clear(); persistRecordsMeta(); openRecordsModal();
   });
 
   function openFavsModal() {
@@ -693,20 +750,24 @@
     list.innerHTML = favorites.length ? '' : '<div class="rec-meta">Список избранного пуст.</div>';
     favorites.forEach(f => {
       const btn = document.createElement('button');
-      btn.type = 'button'; btn.className = 'era-card';
+      btn.type = 'button'; btn.className = 'retro-btn era-card';
       btn.innerHTML = `<svg width="18" height="18" viewBox="0 0 24 24"><path fill="#e53935" d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg><span>${f.band} ${f.freq} — ${f.name}</span>`;
       btn.addEventListener('click', () => {
         state.band = f.band;
         const idx = STATIONS[state.band].findIndex(s => s.name === f.name);
         state.stationIdx = idx >= 0 ? idx : 0;
-        document.getElementById('btn-fm').classList.toggle('active', state.band === 'FM');
-        document.getElementById('btn-am').classList.toggle('active', state.band === 'AM');
-        updateStationUI();
+        syncBandButtons(); updateStationUI();
         document.getElementById('favs-modal').classList.remove('open');
       });
       list.appendChild(btn);
     });
     document.getElementById('favs-modal').classList.add('open');
+  }
+
+  function syncBandButtons() {
+    const isFm = state.band === 'FM';
+    document.getElementById('btn-fm').querySelector('.led-dot').classList.toggle('on', isFm);
+    document.getElementById('btn-am').querySelector('.led-dot').classList.toggle('on', !isFm);
   }
 
   const dialCard = document.getElementById('dial-card');
@@ -715,7 +776,7 @@
   dialCard.addEventListener('pointerup', e => {
     if (swipeStartX === null) return;
     const dx = e.clientX - swipeStartX; swipeStartX = null;
-    if (Math.abs(dx) > 36) stepStation(dx < 0 ? 1 : -1);
+    if (Math.abs(dx) > 34) stepStation(dx < 0 ? 1 : -1);
   });
 
   document.getElementById('heart-btn').addEventListener('click', () => {
@@ -727,7 +788,7 @@
 
   const eraGrid = document.getElementById('era-grid');
   ERAS.forEach(e => {
-    const b = document.createElement('button'); b.type = 'button'; b.className = 'era-card' + (state.era === e.id ? ' active' : '');
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'retro-btn era-card' + (state.era === e.id ? ' active' : '');
     b.innerHTML = `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">${e.svg}</svg><span>${e.name}</span>`;
     b.addEventListener('click', () => { state.era = e.id; document.body.dataset.era = e.id; eraGrid.querySelectorAll('.era-card').forEach(x => x.classList.toggle('active', x === b)); });
     eraGrid.appendChild(b);
@@ -744,8 +805,11 @@
   });
 
   const setGlowMode = m => {
+    state.glowMode = m;
     document.body.classList.remove('glow-normal', 'glow-aura', 'glow-rainbow'); document.body.classList.add(`glow-${m}`);
-    ['normal', 'aura', 'rainbow'].forEach(x => document.getElementById(`mode-${x}`).classList.toggle('on', x === m));
+    ['normal', 'aura', 'rainbow'].forEach(x => {
+      document.getElementById(`mode-${x}`).querySelector('.led-dot').classList.toggle('on', x === m);
+    });
   };
   document.getElementById('mode-normal').addEventListener('click', () => setGlowMode('normal'));
   document.getElementById('mode-aura').addEventListener('click', () => setGlowMode('aura'));
@@ -777,8 +841,8 @@
   });
   document.getElementById('clear-tags-btn').addEventListener('click', () => { state.tags = []; saveTags(); renderDeck(); });
 
-  document.getElementById('btn-fm').addEventListener('click', () => { state.band = 'FM'; state.stationIdx = 0; document.getElementById('btn-fm').classList.add('active'); document.getElementById('btn-am').classList.remove('active'); updateStationUI(); });
-  document.getElementById('btn-am').addEventListener('click', () => { state.band = 'AM'; state.stationIdx = 0; document.getElementById('btn-am').classList.add('active'); document.getElementById('btn-fm').classList.remove('active'); updateStationUI(); });
+  document.getElementById('btn-fm').addEventListener('click', () => { state.band = 'FM'; state.stationIdx = 0; syncBandButtons(); updateStationUI(); });
+  document.getElementById('btn-am').addEventListener('click', () => { state.band = 'AM'; state.stationIdx = 0; syncBandButtons(); updateStationUI(); });
 
   document.getElementById('open-settings').addEventListener('click', () => document.getElementById('settings-modal').classList.add('open'));
   document.getElementById('close-settings').addEventListener('click', () => document.getElementById('settings-modal').classList.remove('open'));
@@ -787,6 +851,7 @@
   document.getElementById('close-records').addEventListener('click', () => document.getElementById('records-modal').classList.remove('open'));
 
   setVolume(70);
+  syncBandButtons();
   renderDeck();
   updateStationUI();
 })();
