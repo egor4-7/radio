@@ -86,25 +86,25 @@
     letter-spacing: -0.02em; font-variant-numeric: tabular-nums; margin-bottom: 10px;
     text-shadow: 0 0 calc(18px * var(--glow-intensity)) rgba(var(--glow-rgb), 0.45);
   }
-  .scale-box { position: relative; height: 78px; margin-bottom: 8px; overflow: hidden; }
+  .scale-box { position: relative; height: 54px; margin-bottom: 6px; overflow: hidden; }
   .scale-track {
     position: relative; width: 220%; height: 100%; left: 50%;
     transform: translateX(-50%);
     transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1);
   }
-  .scale-ticks { position: absolute; inset: 12px 0 0; display: flex; justify-content: space-between; padding: 0 8%; }
-  .tick { width: 2px; height: 18px; background: rgba(255,255,255,0.28); border-radius: 1px; }
-  .tick.tall { height: 38px; background: rgba(255,255,255,0.75); }
+  .scale-ticks { position: absolute; inset: 8px 0 0; display: flex; justify-content: space-between; padding: 0 8%; }
+  .tick { width: 2px; height: 15px; background: rgba(255,255,255,0.28); border-radius: 1px; }
+  .tick.tall { height: 34px; background: rgba(255,255,255,0.78); }
   .scale-labels {
-    position: absolute; left: 8%; right: 8%; bottom: 2px;
-    display: flex; justify-content: space-between; font-size: 16px; color: rgba(255,255,255,0.8);
+    position: absolute; left: 8%; right: 8%; bottom: 0;
+    display: flex; justify-content: space-between; font-size: 14px; color: rgba(255,255,255,0.8);
     font-variant-numeric: tabular-nums;
   }
-  /* Стрелка всегда остаётся по центру */
+  /* Стрелка по центру — строго по высоте крупных белых делений */
   .needle {
-    position: absolute; top: 0; bottom: 0; width: 4px; left: 50%; transform: translateX(-50%);
+    position: absolute; top: 8px; height: 34px; width: 3.5px; left: 50%; transform: translateX(-50%);
     background: var(--glow-color); border-radius: 999px; pointer-events: none; z-index: 2;
-    box-shadow: 0 0 calc(18px * var(--glow-intensity)) var(--glow-color);
+    box-shadow: 0 0 calc(14px * var(--glow-intensity)) var(--glow-color);
   }
   .gesture-caption {
     position: relative; text-align: center; font-size: 11px; color: rgba(255,255,255,0.65);
@@ -137,29 +137,30 @@
     background: linear-gradient(180deg, rgba(255,255,255,0.12), rgba(0,0,0,0.25));
     display: grid; place-items: center; cursor: pointer; flex-shrink: 0;
     box-shadow: 0 4px 8px rgba(0,0,0,0.35), inset 0 1px 0 rgba(255,255,255,0.18);
-    transition: transform 0.1s ease, box-shadow 0.1s ease;
+    transition: transform 0.09s ease, box-shadow 0.09s ease;
   }
-  .heart-btn:active { transform: translateY(2px) scale(0.96); box-shadow: 0 1px 3px rgba(0,0,0,0.45); }
+  .heart-btn.is-pressed { transform: translateY(3px) scale(0.93); box-shadow: 0 1px 3px rgba(0,0,0,0.5); }
   .heart-btn svg { width: 18px; height: 18px; fill: #7f7d7a; transition: fill 0.18s ease, transform 0.18s ease; }
   .heart-btn.active svg { fill: #e53935; transform: scale(1.08); }
 
-  /* Объёмные белые кнопки 90-х */
+  /* Объёмные белые кнопки 90-х + надёжный эффект прожатия */
   .retro-btn {
-    border: 1px solid rgba(255,255,255,0.58);
-    background: linear-gradient(180deg, #fcfaf6 0%, #e5e0d6 68%, #cfc9be 100%);
+    border: 1px solid rgba(255,255,255,0.62);
+    background: linear-gradient(180deg, #fcfaf6 0%, #e5e0d6 68%, #cbc5ba 100%);
     color: #1f1c19; cursor: pointer;
     box-shadow:
-      0 7px 14px rgba(0,0,0,0.38),
-      0 2px 0 #8d877d,
-      inset 0 1.5px 0 rgba(255,255,255,0.95);
-    transition: transform 0.09s ease, box-shadow 0.09s ease, filter 0.12s ease;
+      0 7px 14px rgba(0,0,0,0.4),
+      0 3px 0 #7f7970,
+      inset 0 1.5px 0 rgba(255,255,255,0.96);
+    transition: transform 0.08s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.08s ease, filter 0.08s ease;
   }
-  .retro-btn:active, .retro-btn.pressed {
-    transform: translateY(3px) scale(0.985);
+  .retro-btn.is-pressed {
+    transform: translateY(4px) scale(0.975);
+    filter: brightness(0.93);
     box-shadow:
-      0 2px 5px rgba(0,0,0,0.45),
-      0 0 0 #8d877d,
-      inset 0 3px 7px rgba(0,0,0,0.24);
+      0 1px 3px rgba(0,0,0,0.55),
+      0 0 0 #7f7970,
+      inset 0 4px 10px rgba(0,0,0,0.28);
   }
 
   .controls-row { display: grid; grid-template-columns: auto auto 1fr; align-items: center; gap: 10px; padding: 2px 2px; }
@@ -223,7 +224,6 @@
   .deck-btn.recording .rec-dot { animation: pulse 0.9s infinite alternate; }
   @keyframes pulse { from { transform: scale(1); } to { transform: scale(1.3); } }
 
-  /* Поля и ползунки («полинки») в стиле 90-х */
   .retro-range {
     -webkit-appearance: none; appearance: none; width: 100%; height: 14px;
     border-radius: 999px;
@@ -264,7 +264,6 @@
   .swatch { width: 30px; height: 30px; border-radius: 50%; border: 2px solid rgba(255,255,255,0.35); cursor: pointer; box-shadow: 0 3px 8px rgba(0,0,0,0.4); }
   .swatch.active { border-color: #fff; transform: scale(1.12); }
 
-  /* Кнопки внутри настроек в стиле белых кнопок FM/AM */
   .setting-btn {
     border-radius: 12px; padding: 9px 10px; font-size: 12px; font-weight: 800;
     display: inline-flex; align-items: center; justify-content: center; gap: 7px;
@@ -299,8 +298,8 @@
   <section class="dial-card" id="dial-card" aria-label="Шкала радио">
     <div class="dial-glow"></div>
     <div class="freq-display" id="freq-display">89.0</div>
-    <div class="needle" id="needle"></div>
     <div class="scale-box">
+      <div class="needle" id="needle"></div>
       <div class="scale-track" id="scale-track">
         <div class="scale-ticks" id="scale-ticks"></div>
         <div class="scale-labels"><span>88</span><span>90</span><span>92</span></div>
@@ -519,6 +518,20 @@
   let staticOn = true, staticVolume = 0.35;
   let radioCtx = null, staticGain = null, bandpass = null, whistleOsc = null;
 
+  // Надёжный тактильный эффект прожатия для iOS/Android/Desktop
+  function bindPressFeedback(root = document) {
+    const pressTargets = root.querySelectorAll('.retro-btn, .heart-btn');
+    pressTargets.forEach(el => {
+      if (el.dataset.pressBound) return;
+      el.dataset.pressBound = '1';
+      const release = () => el.classList.remove('is-pressed');
+      el.addEventListener('pointerdown', () => el.classList.add('is-pressed'), { passive: true });
+      el.addEventListener('pointerup', release, { passive: true });
+      el.addEventListener('pointercancel', release, { passive: true });
+      el.addEventListener('pointerleave', release, { passive: true });
+    });
+  }
+
   function initStaticEngine() {
     if (radioCtx) return;
     const AC = window.AudioContext || window.webkitAudioContext;
@@ -655,6 +668,8 @@
       });
       tagsBox.appendChild(row);
     });
+
+    bindPressFeedback();
   }
 
   function formatBytes(bytes) {
@@ -672,7 +687,8 @@
       try {
         const AC = window.AudioContext || window.webkitAudioContext;
         const ctx = new AC(), dest = ctx.createMediaStreamDestination(), osc = ctx.createOscillator(), g = ctx.createGain();
-        osc.frequency.value = 440; g.gain.value = 0.015; osc.connect(g); g.connect(dest); osc.start();
+        osc.frequency.value = 440; g.gain.value = 0.015;
+        osc.connect(g); g.connect(dest); osc.start();
         mediaRecorder = new MediaRecorder(dest.stream);
         mediaRecorder.ondataavailable = e => e.data.size && recChunks.push(e.data);
         mediaRecorder.onstop = () => {
@@ -728,6 +744,7 @@
       });
       list.appendChild(card);
     });
+    bindPressFeedback(list);
     document.getElementById('records-modal').classList.add('open');
   }
 
@@ -761,6 +778,7 @@
       });
       list.appendChild(btn);
     });
+    bindPressFeedback(list);
     document.getElementById('favs-modal').classList.add('open');
   }
 
@@ -850,6 +868,7 @@
   document.getElementById('close-favs').addEventListener('click', () => document.getElementById('favs-modal').classList.remove('open'));
   document.getElementById('close-records').addEventListener('click', () => document.getElementById('records-modal').classList.remove('open'));
 
+  bindPressFeedback();
   setVolume(70);
   syncBandButtons();
   renderDeck();
